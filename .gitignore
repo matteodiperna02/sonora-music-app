@@ -44,3 +44,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# local session resume notes (not committed)
+RESUME.md

@@ -18,7 +18,7 @@ Legend: ⬜ to do · 🟨 in progress · ✅ done
 | # | Plan | Phase | Status |
 |---|---|---|---|
 | 01 | [Baseline quality: install, typecheck, lint, CI](docs/plan_files/01-quality-typecheck-lint-ci.md) | 0 | ✅ |
-| 02 | [Configuration and dependency cleanup](docs/plan_files/02-config-and-dependency-cleanup.md) | 0 | ⬜ |
+| 02 | [Configuration and dependency cleanup](docs/plan_files/02-config-and-dependency-cleanup.md) | 0 | ✅ |
 | 03 | [Providers out of `app/` and new folder structure](docs/plan_files/03-providers-out-of-app.md) | 0 | ⬜ |
 | 04 | [Database schema, RLS, Storage, seed and types](docs/plan_files/04-database-schema-rls-storage.md) | 0 | ⬜ |
 | 05 | [Fix artist/album relations](docs/plan_files/05-fix-artist-album-relations.md) | 1 | ⬜ |
@@ -52,6 +52,21 @@ Entries are in reverse chronological order (most recent at the top). For each ne
 - **Verification**: how it was tested (typecheck, lint, tests, run on iOS/Android/web)
 - **Notes**: decisions made, known limitations, things postponed
 ```
+
+### 2026-12-19 — Configuration and dependency cleanup
+- **Plan**: [02 — Configuration and dependency cleanup](docs/plan_files/02-config-and-dependency-cleanup.md) (steps 1–15; step 16, license, left to the owner)
+- **What changes**:
+  - Removed unused template files `App.js`, `index.js`, `global.css`.
+  - Removed unused packages `@react-navigation/native`, `/bottom-tabs`, `/stack` (expo-router 58.1 ships its own navigation internals) and the deprecated `react-native-vector-icons`. Planned packages kept on purpose: zustand (09), zod + react-hook-form (08), async-storage (06), expo-image-picker (16).
+  - `app.json`: app identifiers `com.matteodiperna.sonora`; no manual permissions or `UIBackgroundModes` (the expo-audio plugin adds what playback needs, dropping the invalid `"background"` value); microphone permission removed on both platforms; expo-image-picker limited to the photo library (camera and microphone blocked); icon, Android monochrome icon and splash wired; `expo-splash-screen` and `expo-system-ui` added.
+  - **Bug fix**: conditions such as `{error && (...)}` rendered an empty string as a text node (React Native Web error "Unexpected text node"); fixed in the auth screens, search and player.
+  - README marks unimplemented features as *(planned — plan NN)*, adds a Project Status section and correct setup instructions; AGENTS.md points to `app/` and documents the folder convention and workflow.
+- **Main files**: `app.json`, `package.json`, `package-lock.json`, `README.md`, `AGENTS.md`, screens in `app/(auth)/`, `app/(tabs)/search.tsx`, `app/player.tsx`
+- **Verification**: typecheck, lint, 9 tests, expo-doctor 20/20, iOS/Android bundles; `npx expo prebuild --clean --no-install` inspected (Android manifest removes `RECORD_AUDIO`/`CAMERA`, iOS has only the `audio` background mode and no microphone/camera strings), generated folders deleted; web dev server renders Welcome and the tab screens with no errors
+- **Notes**:
+  - `LICENSE` carries the Expo template copyright ("650 Industries, Inc."), not the original author's: the owner should decide the copyright notice for the fork.
+  - Remaining Android permissions are Expo defaults or needed for background playback (`INTERNET`, `VIBRATE`, `SYSTEM_ALERT_WINDOW`, storage up to Android 12, foreground service media playback): to be reviewed in plan 10.
+  - expo-image-picker's config plugin is applied automatically even when not listed in `app.json`; it was the source of `RECORD_AUDIO`.
 
 ### 2026-12-19 — Baseline quality: dependencies, typecheck, lint, tests, CI
 - **Plan**: [01 — Baseline quality](docs/plan_files/01-quality-typecheck-lint-ci.md) (all steps; Prettier, step 14, skipped as optional)

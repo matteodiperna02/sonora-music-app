@@ -19,7 +19,7 @@ The project has never been verified: `node_modules` is missing, `tsc` and `expo 
 ## Roadmap
 
 ### Phase 1 — Installation and diagnosis
-1. [ ] Check the Node version (≥ 20 LTS) with `node -v`.
+1. [ ] Check the Node version with `node -v` (Expo SDK 58 requires `^22.13 || ^24.3 || >=26`; Node 20 is end-of-life).
 2. [ ] `npm install` and note warnings and errors.
 3. [ ] `npx expo-doctor` and save the output: it will list packages with versions incompatible with SDK 58.
 4. [ ] `npx expo install --fix` to align Expo/React Native package versions.
@@ -50,7 +50,7 @@ The project has never been verified: `node_modules` is missing, `tsc` and `expo 
 18. [ ] Prepare a mock of the Supabase client (`lib/__mocks__/supabase.ts`: Jest manual mocks for project modules live next to the module) to reuse in later plans.
 
 ### Phase 6 — CI
-19. [ ] Create `.github/workflows/ci.yml` that, on `push` and `pull_request`, runs: checkout, setup Node 20, `npm ci`, `npx tsc --noEmit`, `npx expo lint`, `npm test`.
+19. [ ] Create `.github/workflows/ci.yml` that, on `push` and `pull_request`, runs: checkout, setup Node 24 LTS, `npm ci`, `npx tsc --noEmit`, `npx expo lint`, `npm test`.
 20. [ ] Add handy scripts to `package.json`: `"typecheck": "tsc --noEmit"`, `"lint": "expo lint"`.
 
 ## Verification

@@ -93,7 +93,7 @@ export default function LoginScreen() {
           <Text style={[styles.footerText, { color: t.textSecondary }]}>Don't have an account? </Text>
           <Text style={[styles.footerLink, { color: t.primary }]}>Sign up</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => router.push("/(auth)/forgot-password" as any)} style={styles.forgotLink}>
+        <TouchableOpacity onPress={() => router.push("/(auth)/forgot-password" as any /* TODO(plan 07): remove cast once the route exists */)} style={styles.forgotLink}>
           <Text style={[styles.footerLink, { color: t.primary }]}>Forgot password?</Text>
         </TouchableOpacity>
       </View>

@@ -26,8 +26,8 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: "Home",
-          tabBarIcon: ({ focused, color }) => (
-            <Ionicons name={focused ? "home" : "home-outline"} size={26} color={color as any} />
+          tabBarIcon: ({ focused }) => (
+            <Ionicons name={focused ? "home" : "home-outline"} size={26} color={focused ? t.primary : t.textMuted} />
           ),
         }}
       />
@@ -35,8 +35,8 @@ export default function TabsLayout() {
         name="search"
         options={{
           title: "Search",
-          tabBarIcon: ({ focused, color }) => (
-            <Ionicons name={focused ? "search" : "search-outline"} size={26} color={color as any} />
+          tabBarIcon: ({ focused }) => (
+            <Ionicons name={focused ? "search" : "search-outline"} size={26} color={focused ? t.primary : t.textMuted} />
           ),
         }}
       />
@@ -44,8 +44,8 @@ export default function TabsLayout() {
         name="library"
         options={{
           title: "Library",
-          tabBarIcon: ({ focused, color }) => (
-            <Ionicons name={focused ? "musical-notes" : "musical-notes-outline"} size={26} color={color as any} />
+          tabBarIcon: ({ focused }) => (
+            <Ionicons name={focused ? "musical-notes" : "musical-notes-outline"} size={26} color={focused ? t.primary : t.textMuted} />
           ),
         }}
       />
@@ -53,8 +53,8 @@ export default function TabsLayout() {
         name="settings"
         options={{
           title: "Settings",
-          tabBarIcon: ({ focused, color }) => (
-            <Ionicons name={focused ? "settings" : "settings-outline"} size={26} color={color as any} />
+          tabBarIcon: ({ focused }) => (
+            <Ionicons name={focused ? "settings" : "settings-outline"} size={26} color={focused ? t.primary : t.textMuted} />
           ),
         }}
       />

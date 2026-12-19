@@ -21,7 +21,7 @@ Legend: ⬜ to do · 🟨 in progress · ✅ done
 | 02 | [Configuration and dependency cleanup](docs/plan_files/02-config-and-dependency-cleanup.md) | 0 | ✅ |
 | 03 | [Providers out of `app/` and new folder structure](docs/plan_files/03-providers-out-of-app.md) | 0 | ✅ |
 | 04 | [Database schema, RLS, Storage, seed and types](docs/plan_files/04-database-schema-rls-storage.md) | 0 | ✅ (local; cloud → 21) |
-| 05 | [Fix artist/album relations](docs/plan_files/05-fix-artist-album-relations.md) | 1 | ⬜ |
+| 05 | [Fix artist/album relations](docs/plan_files/05-fix-artist-album-relations.md) | 1 | ✅ |
 | 06 | [Persistent session and startup](docs/plan_files/06-persistent-session-and-startup.md) | 1 | ⬜ |
 | 07 | [Authentication: mobile OAuth and password recovery](docs/plan_files/07-auth-oauth-and-password-recovery.md) | 1 | ⬜ |
 | 08 | [Validation with Zod + React Hook Form](docs/plan_files/08-validation-zod-react-hook-form.md) | 1 | ⬜ |
@@ -58,6 +58,17 @@ Entries are in reverse chronological order (most recent at the top). For each ne
 - **Verification**: how it was tested (typecheck, lint, tests, run on iOS/Android/web)
 - **Notes**: decisions made, known limitations, things postponed
 ```
+
+### 2026-12-19 — Artist and album shown everywhere (fix "Unknown Artist")
+- **Plan**: [05 — Fix artist/album relations](docs/plan_files/05-fix-artist-album-relations.md) (all steps)
+- **What changes**:
+  - Home, Search, Library, Player, queue and Room now show the real artist and album instead of "Unknown Artist" / "Unknown Album". Recently played and favorites also carry artist and album.
+  - One track select, `TRACK_SELECT = "*, artist:artists(*), album:albums(*)"` in `lib/api/tracks.ts`: the `alias:table(*)` syntax returns the relations as `artist` / `album`. History and favorites nest it (`track:tracks(...)`); albums use `artist:artists(*)`; room members use `profile:profiles(*)`, so the manual mapping in the Room screen is gone.
+  - The result types are inferred from the select strings with the typed client (`QueryData`): `TrackWithRelations`, `AlbumWithArtist`, `RoomMemberWithProfile`. No `as` / `as unknown as` casts left in `lib/api`.
+  - Read functions in `lib/api` now throw Supabase errors instead of returning `null`, so TanStack Query exposes them as `error` (the screens' error banners can finally show them). `getRoom` returns `null` for a missing or hidden room.
+- **Main files**: `lib/api/tracks.ts`, `lib/api/library.ts`, `lib/api/rooms.ts`, `lib/types.ts`, `app/(tabs)/library.tsx`, `app/room/[id].tsx`, `lib/api/__tests__/api.test.ts`.
+- **Verification**: typecheck and lint clean; 32 Jest tests (7 new: select strings, `extractTracks`, error propagation). The same queries run against the local database with the seed: new releases, recently played, favorites and albums return "title — artist · album" (e.g. "Faro — Orchestra del Mare · Canti di Marea"), room members return their profile.
+- **Notes**: write functions (join/leave room, toggle playback) still ignore errors: plans 17–18 rewrite them.
 
 ### 2026-12-19 — Local database: schema, RLS, Storage, sample data and generated types
 - **Plan**: [04 — Database schema, RLS, Storage, seed and types](docs/plan_files/04-database-schema-rls-storage.md) (all steps except 5 and 29, moved to [plan 21](docs/plan_files/21-supabase-cloud-deployment.md))

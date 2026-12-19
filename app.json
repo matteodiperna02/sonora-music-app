@@ -4,29 +4,23 @@
     "slug": "sonora",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "scheme": "sonora",
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.venkatesh.sonora",
+      "bundleIdentifier": "com.matteodiperna.sonora",
       "infoPlist": {
-        "UIBackgroundModes": [
-          "audio",
-          "background"
-        ],
         "ITSAppUsesNonExemptEncryptionData": false
       }
     },
     "android": {
-      "package": "com.venkatesh.sonora",
+      "package": "com.matteodiperna.sonora",
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png",
         "backgroundColor": "#0E0E12"
-      },
-      "permissions": [
-        "android.permission.RECORD_AUDIO",
-        "android.permission.MODIFY_AUDIO_SETTINGS"
-      ]
+      }
     },
     "web": {
       "bundler": "metro",
@@ -35,10 +29,34 @@
     },
     "plugins": [
       "expo-router",
-      "expo-audio",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#0E0E12"
+        }
+      ],
       "expo-font",
       "expo-asset",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Sonora uses your photo library so you can choose a profile picture.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      "expo-system-ui"
     ],
     "experiments": {
       "typedRoutes": true

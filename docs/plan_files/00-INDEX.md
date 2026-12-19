@@ -46,6 +46,7 @@ Files are numbered in the **recommended order of execution**: each plan lists it
 | 18 | [Rooms: realtime sync and drift compensation](18-rooms-realtime-sync-and-drift.md) | L | 17, 10 |
 | 19 | [Rooms: member presence and leadership handover](19-rooms-member-presence.md) | M | 18 |
 | 20 | [Offline cache, offline mode and data saver](20-offline-cache-and-data-saver.md) | L | 09, 16 |
+| 21 | [Move the database to a Supabase cloud project](21-supabase-cloud-deployment.md) | S | 04 |
 
 ## Roadmap by phase
 
@@ -67,6 +68,9 @@ PHASE 4 — Shared listening (Sonora's distinctive feature)
 
 PHASE 5 — Robustness
   20
+
+CLOUD (can be done any time after 04; needed before 07 OAuth on real devices and before sharing builds)
+  21
 ```
 
 At the end of **Phase 2** you have a complete solo streaming app; at the end of **Phase 4** the app delivers what the README promises.
@@ -91,5 +95,6 @@ At the end of **Phase 2** you have a complete solo streaming app; at the end of 
 | Search without debounce, fake content | 13 |
 | Offline cache, fake switches | 20 |
 | No DB schema / RLS | 04 |
+| Database only local (Docker), no cloud backend | 21 |
 | Unused dependencies, leftover files, wrong permissions, bundle ID | 02 |
 | Typecheck/lint never run, no tests | 01 |

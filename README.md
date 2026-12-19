@@ -152,22 +152,24 @@ profiles (id, display_name, avatar_url, created_at)
    ├──< favorites (user_id, track_id, created_at)
    ├──< play_history (id, user_id, track_id, played_at, position_ms)
    │
-   └──< rooms (id, leader_id, track_id, status, position_ms, sequence_number, updated_at)
+   └──< rooms (id, leader_id, name, is_public, invite_code, track_id, status,
+   │           position_ms, sequence_number, created_at, updated_at)
            └──< room_members (room_id, user_id, joined_at, last_seen_at)
 
-artists (id, name)
+artists (id, name, created_at)
    │
-   └──< albums (id, title, artist_id, artwork_path)
-           └──< tracks (id, title, artist_id, album_id, duration_ms, audio_path)
+   └──< albums (id, title, artist_id, artwork_path, created_at)
+           └──< tracks (id, title, artist_id, album_id, duration_ms, genre, language,
+                        artwork_path, audio_path, rights_note, created_at)
 ```
 
 ### Table Definitions
 
-> The SQL schema, RLS policies and seed data are not in the repository yet *(planned — plan 04)*.
+The schema, Row Level Security policies, Storage buckets and sample data live in [`supabase/`](supabase/) as versioned migrations; the policies are covered by pgTAP tests (`supabase/tests/database/`). TypeScript types are generated from the database into `lib/database.types.ts`.
 
 | Table | Identifier | Foreign Relationships | Security & Access Pattern |
 |---|---|---|---|
-| `profiles` | UUID (PK) | References `auth.users` | Read: Public; Write: Profile Owner |
+| `profiles` | UUID (PK) | References `auth.users` (created by a trigger on sign-up) | Read: Signed-in users; Write: Profile Owner |
 | `artists` | UUID (PK) | Independent entity | Read: Public; Write: System / Admin |
 | `albums` | UUID (PK) | `artist_id -> artists.id` | Read: Public; Write: System / Admin |
 | `tracks` | UUID (PK) | `artist_id -> artists.id`, `album_id -> albums.id` | Read: Public; Write: System / Admin |
@@ -175,8 +177,10 @@ artists (id, name)
 | `playlist_tracks`| Composite | `playlist_id -> playlists.id`, `track_id -> tracks.id` | Governed by parent playlist RLS policy |
 | `favorites` | Composite | `user_id -> profiles.id`, `track_id -> tracks.id` | Read & Write restricted to authenticated user |
 | `play_history` | UUID (PK) | `user_id -> profiles.id`, `track_id -> tracks.id` | Read & Write restricted to authenticated user |
-| `rooms` | UUID (PK) | `leader_id -> profiles.id`, `track_id -> tracks.id` | Read: Public; Write: Session Leader |
-| `room_members` | Composite | `room_id -> rooms.id`, `user_id -> profiles.id` | Read: Public; Write: Self or Room Leader |
+| `rooms` | UUID (PK) | `leader_id -> profiles.id`, `track_id -> tracks.id` | Read: public rooms, or rooms you lead / joined; Write: Session Leader |
+| `room_members` | Composite | `room_id -> rooms.id`, `user_id -> profiles.id` | Read: members of rooms you can see; Join: self (public rooms); Leave: self or Room Leader |
+
+**Storage buckets**: `audio` and `artwork` (public read, written only with the service role), `avatars` (public read; each user writes only inside their own `<user_id>/` folder). Database columns store the path inside the bucket (e.g. `tracks/neon-rain.wav`); the app turns it into a URL with `lib/storage.ts`.
 
 ---
 
@@ -213,11 +217,19 @@ SONORA/
 │   ├── queryClient.ts           # TanStack Query configuration
 │   ├── queryKeys.ts             # Centralized query keys
 │   ├── supabase.ts              # Client instance and fallback initialization
-│   ├── types.ts                 # TypeScript domain entities
+│   ├── database.types.ts        # Types generated from the database (npm run db:types)
+│   ├── storage.ts               # Storage path -> public URL
+│   ├── types.ts                 # Domain types derived from the database types
 │   └── utils.ts                 # Time formatting and numerical utilities
+├── supabase/
+│   ├── config.jsonc             # Local Supabase stack configuration
+│   ├── migrations/              # Schema, RLS and Storage (SQL, versioned)
+│   ├── seed.sql                 # Sample catalog (fictional artists, albums, tracks)
+│   └── tests/database/          # pgTAP tests for the RLS policies
+├── scripts/seed-storage.mjs     # Generates and uploads the demo audio and artwork
 ├── assets/                      # Icons, splash, welcome background, screenshots
 ├── docs/plan_files/             # Implementation plans (roadmap)
-├── .github/workflows/ci.yml     # CI: typecheck, lint, tests
+├── .github/workflows/ci.yml     # CI: typecheck, lint, tests, database migrations and RLS tests
 ├── app.json                     # Native application manifests and plugins
 ├── eslint.config.js             # ESLint (eslint-config-expo)
 ├── package.json                 # Dependency definitions and scripts
@@ -235,6 +247,7 @@ Tests live next to the code they cover, in `__tests__/` folders.
 ### Environment Requirements
 - **Node.js**: `^22.13`, `^24.3` (recommended, LTS) or `>=26` — required by Expo SDK 58
 - **Package Manager**: `npm` (the repository ships a `package-lock.json`)
+- **Docker Desktop** (running): the Supabase backend runs locally in Docker
 - **Native SDKs**:
   - Android Studio with SDK Platform 34+
   - Xcode 16+ (macOS only, required for iOS simulator)
@@ -249,16 +262,41 @@ cd sonora-music-app
 # 2. Install dependencies
 npm install
 
-# 3. Configure local environment variables
-cp .env.example .env
+# 3. Start the local Supabase stack (Postgres, Auth, Storage, Realtime) in Docker.
+#    The first run downloads the images; migrations and seed are applied automatically.
+npm run db:start
+
+# 4. Generate and upload the demo audio and artwork to the local Storage
+npm run db:seed-storage
+
+# 5. Configure the environment variables
+cp .env.example .env.local
 ```
 
-Populate the `.env` configuration:
+Set the publishable key printed by `npm run db:start` (also shown by `npx supabase status`) in `.env.local`:
 
 ```ini
-EXPO_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```
+
+`127.0.0.1` works for the web build and the iOS simulator. On a physical phone use your computer's LAN IP (e.g. `http://192.168.1.20:54321`); on the Android emulator use `http://10.0.2.2:54321`. Never put the secret / `service_role` key in an `EXPO_PUBLIC_*` variable.
+
+The database currently runs **only locally**. Moving it to a Supabase cloud project is planned in [plan 21](docs/plan_files/21-supabase-cloud-deployment.md).
+
+### Database Commands
+
+```bash
+npm run db:start          # start the local Supabase stack (Studio: http://127.0.0.1:54323)
+npm run db:stop           # stop it (data is kept)
+npm run db:reset          # recreate the database from migrations + seed, then upload demo media
+npm run db:seed-storage   # (re)upload the demo audio and artwork
+npm run db:types          # regenerate lib/database.types.ts after a schema change
+npm run db:test           # run the RLS policy tests (pgTAP)
+npm run db:lint           # check the SQL for errors
+```
+
+Every schema change is a new migration (`npx supabase migration new <name>`), followed by `npm run db:types`. Never change the schema only from Studio.
 
 ### Execution Commands
 

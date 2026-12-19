@@ -20,7 +20,7 @@ Legend: ⬜ to do · 🟨 in progress · ✅ done
 | 01 | [Baseline quality: install, typecheck, lint, CI](docs/plan_files/01-quality-typecheck-lint-ci.md) | 0 | ✅ |
 | 02 | [Configuration and dependency cleanup](docs/plan_files/02-config-and-dependency-cleanup.md) | 0 | ✅ |
 | 03 | [Providers out of `app/` and new folder structure](docs/plan_files/03-providers-out-of-app.md) | 0 | ✅ |
-| 04 | [Database schema, RLS, Storage, seed and types](docs/plan_files/04-database-schema-rls-storage.md) | 0 | ⬜ |
+| 04 | [Database schema, RLS, Storage, seed and types](docs/plan_files/04-database-schema-rls-storage.md) | 0 | ✅ (local; cloud → 21) |
 | 05 | [Fix artist/album relations](docs/plan_files/05-fix-artist-album-relations.md) | 1 | ⬜ |
 | 06 | [Persistent session and startup](docs/plan_files/06-persistent-session-and-startup.md) | 1 | ⬜ |
 | 07 | [Authentication: mobile OAuth and password recovery](docs/plan_files/07-auth-oauth-and-password-recovery.md) | 1 | ⬜ |
@@ -37,6 +37,12 @@ Legend: ⬜ to do · 🟨 in progress · ✅ done
 | 18 | [Rooms: realtime sync and drift](docs/plan_files/18-rooms-realtime-sync-and-drift.md) | 4 | ⬜ |
 | 19 | [Rooms: presence and leadership](docs/plan_files/19-rooms-member-presence.md) | 4 | ⬜ |
 | 20 | [Offline cache and data saver](docs/plan_files/20-offline-cache-and-data-saver.md) | 5 | ⬜ |
+| 21 | [Move the database to Supabase cloud](docs/plan_files/21-supabase-cloud-deployment.md) | — | ⬜ |
+
+## Open points
+
+- **Database in the cloud** — the Supabase backend currently runs **only locally** (Docker, `npm run db:start`). A future implementation plan will move it to a Supabase cloud project: [plan 21](docs/plan_files/21-supabase-cloud-deployment.md). Until then the app works only on this computer or on devices on the same network.
+- **LICENSE** — the copyright line comes from the Expo template ("650 Industries"); the fork owner must decide the correct holder.
 
 ---
 
@@ -52,6 +58,27 @@ Entries are in reverse chronological order (most recent at the top). For each ne
 - **Verification**: how it was tested (typecheck, lint, tests, run on iOS/Android/web)
 - **Notes**: decisions made, known limitations, things postponed
 ```
+
+### 2026-12-19 — Local database: schema, RLS, Storage, sample data and generated types
+- **Plan**: [04 — Database schema, RLS, Storage, seed and types](docs/plan_files/04-database-schema-rls-storage.md) (all steps except 5 and 29, moved to [plan 21](docs/plan_files/21-supabase-cloud-deployment.md))
+- **What changes**:
+  - The backend can now be recreated from the repo: `npm run db:start` starts Supabase locally in Docker and applies the migrations and the sample data; `npm run db:reset` rebuilds everything from scratch.
+  - Migrations in `supabase/migrations/`: the 10 tables (catalog, users, rooms) with constraints, cascades and indexes (trigram indexes for search); `rooms` already has `name`, `is_public`, `invite_code`, `created_at` for plans 17–19; `rooms.status` is the enum `room_status`.
+  - A trigger creates the profile at sign-up (`handle_new_user`, name from the metadata or the e-mail); a trigger keeps `rooms.updated_at` in server time.
+  - RLS on every table, explicit privileges, policies with `(select auth.uid())`: catalog read-only; favorites and history private; playlists public/private; rooms visible if public, led or joined; members join public rooms themselves and the leader can remove them. Helper functions in the `private` schema avoid policy recursion.
+  - Storage buckets `audio`, `artwork` (public, written only by the service role) and `avatars` (each user writes only in `<user_id>/`). The DB stores paths; `lib/storage.ts → getPublicUrl()` turns them into URLs (full URLs, e.g. OAuth avatars, pass through). Player, artwork, Home, Library, Settings and Room use it.
+  - Sample catalog: 4 fictional artists, 5 albums, 20 tracks. Audio and artwork are **original, synthesized** by `scripts/seed-storage.mjs` (CC0, noted in `rights_note`) and uploaded with `npm run db:seed-storage`: no third-party files and no binaries in the repo.
+  - Types generated from the DB (`lib/database.types.ts`, `npm run db:types`); typed client `createClient<Database>`; `lib/types.ts` now derives the row types from it.
+  - The client reads `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (the old `..._ANON_KEY` still works). Local keys go in `.env.local` (ignored by git).
+  - CI has a second job: starts Postgres, applies migrations and seed, runs the SQL lint, the RLS tests and checks that the generated types are up to date.
+- **Main files**: `supabase/` (config.jsonc, migrations, seed.sql, tests/database/rls.test.sql), `scripts/seed-storage.mjs`, `lib/database.types.ts`, `lib/storage.ts`, `lib/supabase.ts`, `lib/types.ts`, `.env.example`, `.github/workflows/ci.yml`, README, AGENTS.md, new plan 21.
+- **Verification**: `npm run db:reset` from scratch without errors; 27 pgTAP RLS tests pass (two users: B cannot read A's favorites/history/private playlists, cannot modify A's room or profile, cannot join private rooms or upload into A's avatar folder; anon cannot write the catalog or read profiles); `db lint` and Supabase advisors (security + performance) with no warnings; end-to-end check with the publishable key: sign-up → profile created by the trigger → 20 tracks with artist and album → favorite, history, room create/join/toggle → audio URL served (200, audio/wav); web dev server starts with the local configuration. typecheck, lint and 25 Jest tests (3 new for `getPublicUrl`) pass.
+- **Notes**:
+  - The database is local-only (user's choice): moving it to the cloud is [plan 21](docs/plan_files/21-supabase-cloud-deployment.md).
+  - The `profiles` insert policy keeps the current client-side profile creation working; plan 06 removes it now that the trigger exists.
+  - The "Unknown Artist" bug (relations named `artists`/`albums`) is still there on purpose: plan 05.
+  - `rooms.sequence_number` is still incremented by the client: plan 18 moves it server-side.
+  - The Supabase CLI suggested its new experimental local stack: not enabled (standard stack kept).
 
 ### 2026-12-19 — Providers out of `app/` and new folder structure
 - **Plan**: [03 — Providers out of `app/`](docs/plan_files/03-providers-out-of-app.md) (all steps)

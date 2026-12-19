@@ -36,3 +36,35 @@ jobs:
 
       - name: Test
         run: npm test -- --ci
+
+  database:
+    name: Database migrations and RLS tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Start Postgres and apply migrations + seed
+        run: npx supabase db start
+
+      - name: Lint SQL
+        run: npm run db:lint
+
+      - name: RLS policy tests
+        run: npm run db:test
+
+      - name: Generated types are up to date
+        run: |
+          npx supabase gen types typescript --local --schema public > "$RUNNER_TEMP/database.types.ts"
+          diff -u lib/database.types.ts "$RUNNER_TEMP/database.types.ts" \
+            || (echo "lib/database.types.ts is stale: run npm run db:types" && exit 1)

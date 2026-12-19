@@ -52,7 +52,7 @@ export default function PhoneSignupScreen() {
         </Text>
       </View>
 
-      {error && (
+      {!!error && (
         <View style={[styles.error, { backgroundColor: t.error, borderColor: t.error }]}>
           <Text style={styles.errorText}>{error}</Text>
         </View>

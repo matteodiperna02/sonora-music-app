@@ -48,7 +48,7 @@ export default function EmailSignupScreen() {
         <Text style={[styles.subtitle, { color: t.textSecondary }]}>Start listening with Sonora</Text>
       </View>
 
-      {error && (
+      {!!error && (
         <View style={[styles.error, { backgroundColor: t.error, borderColor: t.error }]}>
           <Text style={styles.errorText}>{error}</Text>
         </View>

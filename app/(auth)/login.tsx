@@ -39,7 +39,7 @@ export default function LoginScreen() {
         <Text style={[styles.subtitle, { color: t.textSecondary }]}>Sign in to continue listening</Text>
       </View>
 
-      {error && (
+      {!!error && (
         <View style={[styles.error, { backgroundColor: t.error, borderColor: t.error }]}>
           <Text style={styles.errorText}>{error}</Text>
         </View>

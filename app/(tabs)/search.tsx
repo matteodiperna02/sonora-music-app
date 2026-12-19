@@ -71,7 +71,7 @@ export default function SearchScreen() {
           autoCapitalize="none"
           autoCorrect={false}
         />
-        {query && (
+        {!!query && (
           <TouchableOpacity onPress={clearSearch} style={styles.clearButton}>
             <Ionicons name="close" size={24} color={t.textMuted} />
           </TouchableOpacity>

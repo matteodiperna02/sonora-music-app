@@ -226,7 +226,7 @@ export default function PlayerScreen() {
       <View style={styles.trackInfo}>
         <Text style={[styles.trackTitle, { color: t.text }]}>{currentTrack.title}</Text>
         <Text style={[styles.trackArtist, { color: t.textSecondary }]}>{currentTrack.artist?.name || "Unknown Artist"}</Text>
-        {currentTrack.album?.title && (
+        {!!currentTrack.album?.title && (
           <Text style={[styles.trackAlbum, { color: t.textMuted }]}>{currentTrack.album.title}</Text>
         )}
       </View>

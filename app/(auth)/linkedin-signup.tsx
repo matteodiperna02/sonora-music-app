@@ -31,7 +31,7 @@ export default function LinkedInSignupScreen() {
         <Text style={[styles.subtitle, { color: t.textSecondary }]}>Sign up using your LinkedIn account</Text>
       </View>
 
-      {error && (
+      {!!error && (
         <View style={[styles.error, { backgroundColor: t.error, borderColor: t.error }]}>
           <Text style={styles.errorText}>{error}</Text>
         </View>

@@ -10,6 +10,7 @@ import {
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/providers/ThemeProvider";
+import { TrackArtwork } from "@/components/TrackArtwork";
 import { useAuth } from "@/providers/AuthProvider";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
@@ -136,13 +137,7 @@ export default function RoomScreen() {
       <View style={styles.content}>
         {currentTrack && (
           <View style={styles.nowPlaying}>
-            <View style={styles.npArtwork}>
-              {currentTrack.artwork_path ? (
-                <Image source={{ uri: currentTrack.artwork_path }} style={styles.npArtworkImage} resizeMode="cover" />
-              ) : (
-                <Ionicons name="musical-notes" size={48} color={t.textMuted} />
-              )}
-            </View>
+            <TrackArtwork uri={currentTrack.artwork_path} size={72} radius={12} iconSize={48} />
             <View style={styles.npInfo}>
               <Text style={styles.npLabel}>NOW PLAYING</Text>
               <Text style={styles.npTitle} numberOfLines={1}>{currentTrack.title}</Text>
@@ -301,8 +296,6 @@ const styles = StyleSheet.create({
   membersBtn: { padding: 4 },
   content: { flex: 1, paddingHorizontal: 20, paddingTop: 16 },
   nowPlaying: { flexDirection: "row", alignItems: "center", gap: 16, padding: 16, backgroundColor: SURFACE, borderRadius: 16, marginBottom: 24, borderWidth: 1, borderColor: BORDER },
-  npArtwork: { width: 72, height: 72, borderRadius: 12, overflow: "hidden", backgroundColor: "#25252F" },
-  npArtworkImage: { width: "100%", height: "100%" },
   npInfo: { flex: 1, minWidth: 0 },
   npLabel: { fontSize: 10, fontWeight: "600", letterSpacing: 1, marginBottom: 4, color: PRIMARY },
   npTitle: { fontSize: 16, fontWeight: "600", marginBottom: 2, color: TEXT },

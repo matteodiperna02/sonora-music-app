@@ -12,6 +12,7 @@ import {
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/providers/ThemeProvider";
+import { TrackArtwork } from "@/components/TrackArtwork";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { TrackWithRelations } from "@/lib/types";
@@ -323,13 +324,7 @@ export default function PlayerScreen() {
                       <Text style={[styles.queueNumberText, { color: t.textMuted }]}>{index + 1}</Text>
                     )}
                   </View>
-                  <View style={[styles.queueArtwork, { backgroundColor: t.surfaceElevated }]}>
-                    {item.artwork_path ? (
-                      <Image source={{ uri: item.artwork_path }} style={styles.queueArtworkImage} resizeMode="cover" />
-                    ) : (
-                      <Ionicons name="musical-notes" size={18} color={t.textMuted} />
-                    )}
-                  </View>
+                  <TrackArtwork uri={item.artwork_path} size={48} iconSize={18} />
                   <View style={[styles.queueInfo, { flex: 1 }]}>
                     <Text style={[styles.queueTitleText, { color: index === queueIndex ? t.primary : t.text }]} numberOfLines={1}>
                       {item.title}
@@ -390,8 +385,6 @@ const styles = StyleSheet.create({
   queueItemPlaying: { backgroundColor: "rgba(212,168,83,0.1)" },
   queueNumber: { width: 28, height: 28, borderRadius: 14, justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.08)" },
   queueNumberText: { fontSize: 12, fontWeight: "600" },
-  queueArtwork: { width: 48, height: 48, borderRadius: 6, overflow: "hidden" },
-  queueArtworkImage: { width: "100%", height: "100%" },
   queueInfo: { minWidth: 0 },
   queueTitleText: { fontSize: 15, fontWeight: "600" },
   queueArtist: { fontSize: 13, marginTop: 2 },

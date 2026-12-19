@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/providers/ThemeProvider";
 import { useAuth } from "@/providers/AuthProvider";
+import { ErrorBanner } from "@/components/ErrorBanner";
 
 export default function LinkedInSignupScreen() {
   const t = useTheme();
@@ -31,11 +32,7 @@ export default function LinkedInSignupScreen() {
         <Text style={[styles.subtitle, { color: t.textSecondary }]}>Sign up using your LinkedIn account</Text>
       </View>
 
-      {!!error && (
-        <View style={[styles.error, { backgroundColor: t.error, borderColor: t.error }]}>
-          <Text style={styles.errorText}>{error}</Text>
-        </View>
-      )}
+      <ErrorBanner message={error} />
 
       <TouchableOpacity
         style={[styles.linkedinBtn, { backgroundColor: "#0077B5" }]}
@@ -77,6 +74,4 @@ const styles = StyleSheet.create({
   footerLink: { fontSize: 14, fontWeight: "600" },
   altLink: { paddingVertical: 4 },
   altLinkText: { fontSize: 14 },
-  error: { flexDirection: "row", alignItems: "center", padding: 12, borderRadius: 8, borderWidth: 1, marginBottom: 16 },
-  errorText: { color: "#FFFFFF", fontSize: 14, flex: 1 },
 });

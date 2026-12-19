@@ -6,44 +6,8 @@ import { useTheme } from "@/providers/ThemeProvider";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { TrackWithRelations } from "@/lib/types";
-import { formatDuration } from "@/lib/utils";
-
-function SectionHeader({ title, onSeeAll }: { title: string; onSeeAll?: () => void }) {
-  const t = useTheme();
-  return (
-    <View style={[styles.sectionHeader, { borderBottomColor: t.border }]}>
-      <Text style={[styles.sectionTitle, { color: t.text }]}>{title}</Text>
-      {onSeeAll && (
-        <TouchableOpacity onPress={onSeeAll}>
-          <Text style={[styles.seeAll, { color: t.primary }]}>See all</Text>
-        </TouchableOpacity>
-      )}
-    </View>
-  );
-}
-
-function TrackRow({ track, onPress }: { track: TrackWithRelations; onPress: () => void }) {
-  const t = useTheme();
-  return (
-    <TouchableOpacity style={styles.trackRow} onPress={onPress} activeOpacity={0.7}>
-      <View style={[styles.artwork, { backgroundColor: t.surfaceElevated }]}>
-        {track.artwork_path ? (
-          <Image source={{ uri: track.artwork_path }} style={styles.artworkImage} resizeMode="cover" />
-        ) : (
-          <Ionicons name="musical-notes" size={32} color={t.textMuted} />
-        )}
-      </View>
-      <View style={[styles.trackInfo, { flex: 1 }]}>
-        <Text style={[styles.trackTitle, { color: t.text }]} numberOfLines={1}>{track.title}</Text>
-        <Text style={[styles.trackSubtitle, { color: t.textSecondary }]} numberOfLines={1}>
-          {track.artist?.name || "Unknown Artist"} · {track.album?.title || "Unknown Album"}
-        </Text>
-      </View>
-      <Text style={[styles.trackDuration, { color: t.textMuted }]}>{formatDuration(track.duration_ms)}</Text>
-      <Ionicons name="ellipsis-horizontal" size={22} color={t.textMuted} style={{ marginLeft: 8 }} />
-    </TouchableOpacity>
-  );
-}
+import { SectionHeader } from "@/components/SectionHeader";
+import { TrackRow } from "@/components/TrackRow";
 
 function RecentlyPlayed({ data }: { data: TrackWithRelations[] | undefined }) {
   const t = useTheme();
@@ -58,6 +22,10 @@ function RecentlyPlayed({ data }: { data: TrackWithRelations[] | undefined }) {
           <TrackRow
             track={item}
             onPress={() => router.push({ pathname: "/player", params: { trackId: item.id } })}
+            showMenu
+            artworkIconSize={32}
+            style={styles.trackRow}
+            durationStyle={styles.trackDuration}
           />
         )}
         ItemSeparatorComponent={() => <View style={[styles.separator, { backgroundColor: t.border }]} />}
@@ -215,9 +183,6 @@ const styles = StyleSheet.create({
   searchIcon: { marginRight: 10 },
   searchPlaceholder: { fontSize: 16, flex: 1 },
   section: { marginBottom: 32 },
-  sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 20, paddingBottom: 12, borderBottomWidth: 1 },
-  sectionTitle: { fontSize: 18, fontWeight: "700" },
-  seeAll: { fontSize: 14, fontWeight: "600" },
   horizontalList: { paddingHorizontal: 20, gap: 16 },
   card: { width: 160, gap: 8 },
   cardArtwork: { width: 160, height: 160, borderRadius: 8, overflow: "hidden" },
@@ -232,13 +197,8 @@ const styles = StyleSheet.create({
   bigCardLabel: { fontSize: 10, fontWeight: "600", color: "#D4A853", letterSpacing: 1, marginBottom: 4 },
   bigCardTitle: { fontSize: 22, fontWeight: "700", lineHeight: 28 },
   bigCardSubtitle: { fontSize: 14, marginTop: 2 },
-  trackRow: { flexDirection: "row", alignItems: "center", paddingHorizontal: 20, paddingVertical: 10, gap: 12 },
-  artwork: { width: 56, height: 56, borderRadius: 6, overflow: "hidden" },
-  artworkImage: { width: "100%", height: "100%" },
-  trackInfo: { flex: 1, minWidth: 0, justifyContent: "center" },
-  trackTitle: { fontSize: 16, fontWeight: "600" },
-  trackSubtitle: { fontSize: 13, marginTop: 2 },
-  trackDuration: { fontSize: 14, fontWeight: "500", marginRight: 8 },
+  trackRow: { paddingHorizontal: 20 },
+  trackDuration: { marginRight: 8 },
   separator: { height: 1, marginLeft: 88 },
   madeForYou: { marginBottom: 8 },
   bottomSpacer: { height: 100 },

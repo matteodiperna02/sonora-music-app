@@ -6,7 +6,8 @@ import { useTheme } from "@/providers/ThemeProvider";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { TrackWithRelations, Playlist } from "@/lib/types";
-import { formatDuration } from "@/lib/utils";
+import { TrackRow } from "@/components/TrackRow";
+import { EmptyState } from "@/components/EmptyState";
 
 type LibraryTab = "playlists" | "tracks" | "albums" | "artists";
 
@@ -86,27 +87,12 @@ export default function LibraryScreen() {
   );
 
   const renderTrackItem = ({ item }: { item: TrackWithRelations }) => (
-    <TouchableOpacity
-      style={styles.trackRow}
+    <TrackRow
+      track={item}
       onPress={() => router.push({ pathname: "/player", params: { trackId: item.id } })}
-      activeOpacity={0.7}
-    >
-      <View style={[styles.artwork, { backgroundColor: t.surfaceElevated }]}>
-        {item.artwork_path ? (
-          <Image source={{ uri: item.artwork_path }} style={styles.artworkImage} resizeMode="cover" />
-        ) : (
-          <Ionicons name="musical-notes" size={28} color={t.textMuted} />
-        )}
-      </View>
-      <View style={[styles.trackInfo, { flex: 1 }]}>
-        <Text style={[styles.trackTitle, { color: t.text }]} numberOfLines={1}>{item.title}</Text>
-        <Text style={[styles.trackSubtitle, { color: t.textSecondary }]} numberOfLines={1}>
-          {item.artist?.name || "Unknown Artist"}
-        </Text>
-      </View>
-      <Text style={[styles.trackDuration, { color: t.textMuted }]}>{formatDuration(item.duration_ms)}</Text>
-      <Ionicons name="ellipsis-horizontal" size={22} color={t.textMuted} style={{ marginLeft: 8 }} />
-    </TouchableOpacity>
+      showAlbum={false}
+      showMenu
+    />
   );
 
   const renderAlbumItem = ({ item }: { item: any }) => (
@@ -136,11 +122,8 @@ export default function LibraryScreen() {
     </TouchableOpacity>
   );
 
-  const renderEmptyState = (message: string, icon: any = "musical-notes-outline") => (
-    <View style={styles.emptyState}>
-      <Ionicons name={icon} size={48} color={t.textMuted} style={styles.emptyIcon} />
-      <Text style={[styles.emptyText, { color: t.text }]}>{message}</Text>
-    </View>
+  const renderEmptyState = (message: string, icon: React.ComponentProps<typeof EmptyState>["icon"] = "musical-notes-outline") => (
+    <EmptyState icon={icon} title={message} />
   );
 
   return (
@@ -255,13 +238,6 @@ const styles = StyleSheet.create({
   playlistInfo: { padding: 12 },
   playlistTitle: { fontSize: 14, fontWeight: "600" },
   playlistSubtitle: { fontSize: 12, marginTop: 2 },
-  trackRow: { flexDirection: "row", alignItems: "center", paddingVertical: 10, gap: 12 },
-  artwork: { width: 56, height: 56, borderRadius: 6, overflow: "hidden" },
-  artworkImage: { width: "100%", height: "100%" },
-  trackInfo: { minWidth: 0, justifyContent: "center" },
-  trackTitle: { fontSize: 16, fontWeight: "600" },
-  trackSubtitle: { fontSize: 13, marginTop: 2 },
-  trackDuration: { fontSize: 14, fontWeight: "500" },
   separator: { height: 1, marginLeft: 88 },
   albumCard: { width: "48%", aspectRatio: 1, borderRadius: 12, overflow: "hidden" },
   albumArtwork: { width: "100%", height: "100%" },
@@ -272,9 +248,6 @@ const styles = StyleSheet.create({
   artistCard: { width: "48%", aspectRatio: 1, borderRadius: 12, overflow: "hidden", alignItems: "center", justifyContent: "center", gap: 8, padding: 16 },
   artistAvatar: { width: 80, height: 80, borderRadius: 40, justifyContent: "center", alignItems: "center" },
   artistName: { fontSize: 14, fontWeight: "600", textAlign: "center" },
-  emptyState: { alignItems: "center", paddingVertical: 60, paddingHorizontal: 40 },
-  emptyIcon: { marginBottom: 16 },
-  emptyText: { fontSize: 16, fontWeight: "500", textAlign: "center" },
   createPlaylist: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 16, marginTop: 16 },
   createPlaylistText: { fontSize: 16, fontWeight: "600" },
 });

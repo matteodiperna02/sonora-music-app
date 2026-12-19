@@ -17,6 +17,17 @@
 
 ---
 
+## Project Status
+
+> **This repository is a fork of [venkateshyadagiri468/sonora-music-app](https://github.com/venkateshyadagiri468/sonora-music-app) under active development.**
+> The original code is a UI prototype: several capabilities described below are **planned, not yet implemented** and are marked with *(planned)*.
+
+- How the app works today and what is missing → [PROJECT_GUIDE.md](PROJECT_GUIDE.md)
+- Implementation roadmap (20 plans) → [docs/plan_files/00-INDEX.md](docs/plan_files/00-INDEX.md)
+- What has been implemented so far → [IMPROVEMENTS.md](IMPROVEMENTS.md)
+
+---
+
 ## Interface Overview
 
 <p align="center">
@@ -81,20 +92,22 @@ graph TD
 
 | Domain | Technology | Justification & Architectural Role |
 |---|---|---|
-| **Core Framework** | React Native `0.88.1` / React `19.3.0` | Enables high-throughput, cross-platform UI rendering with direct native bridge access. |
-| **Tooling & Platform** | Expo SDK `58.0.22` | Continuous Native Generation (CNG) pipeline eliminating fragile manual Xcode/Gradle configuration. |
-| **Navigation** | Expo Router `58.0.29` | File-system-based routing with full type safety (`typedRoutes`), deep linking, and nested stack/tab navigators. |
-| **Audio Processing** | `expo-audio` `58.0.11` | Modern unified playback engine replacing legacy audio modules. Native audio session lifecycle, remote controls, and background service execution. |
-| **Persistence & Auth** | Supabase `@supabase/supabase-js` `2.118` | Managed PostgreSQL database, row-level access control, and identity management with local AsyncStorage token persistence. |
+| **Core Framework** | React Native `0.88.2` / React `19.3.0` | Enables high-throughput, cross-platform UI rendering with direct native bridge access. |
+| **Tooling & Platform** | Expo SDK `58` (`expo` `58.1.x`) | Continuous Native Generation (CNG) pipeline eliminating fragile manual Xcode/Gradle configuration. |
+| **Navigation** | Expo Router `58.1` | File-system-based routing with full type safety (`typedRoutes`), deep linking, and nested stack/tab navigators. |
+| **Audio Processing** | `expo-audio` `58.0.12` | Modern unified playback engine replacing legacy audio modules. Native audio session lifecycle, remote controls, and background service execution. |
+| **Persistence & Auth** | Supabase `@supabase/supabase-js` `2.118` | Managed PostgreSQL database, row-level access control, and identity management. Local AsyncStorage token persistence *(planned — plan 06)*. |
 | **Server State** | TanStack Query `v5.105.0` | Cache invalidation, window-focus refetching, query deduplication, and optimistic database updates. |
-| **Client State** | Zustand `v5.0.16` | Lightweight state machine managing the active track queue, volume attenuation, repeat modes, and room listeners without re-render thrashing. |
-| **Input Validation** | Zod `v4.6.7` & React Hook Form | Runtime schema validation and boundary guarantees for user authentication and profile mutations. |
+| **Client State** | Zustand `v5.0.16` | *(planned — plan 09)* Lightweight state machine managing the active track queue, volume attenuation, repeat modes, and room listeners without re-render thrashing. |
+| **Input Validation** | Zod `v4.6.7` & React Hook Form | *(planned — plan 08)* Runtime schema validation and boundary guarantees for user authentication and profile mutations. |
 
 ---
 
 ## Engineering Use Cases & Implementation Architecture
 
-### 1. Collaborative Listening Rooms (Distributed Real-Time Sync)
+### 1. Collaborative Listening Rooms (Distributed Real-Time Sync) *(planned — plans 17–19)*
+
+> Today the room screen only reads the room once; realtime sync, drift compensation and presence are not implemented yet. Plan 18 also adds server clock-offset estimation, which the formula below assumes.
 
 - **Mechanics**: Each session designates a session host. Playback events (play, pause, seek, track transition) trigger atomic database updates containing a monotonic `sequence_number` and anchor timestamp `updated_at`.
 - **Drift Compensation**: Subscribed clients calculate delta drift upon receiving updates via WebSocket:
@@ -105,11 +118,11 @@ graph TD
 - If the difference between the local player head and the adjusted target exceeds 250 ms, the client initiates a micro-seek to synchronize playback without audible stuttering.
 - **Presence Tracking**: Member ingress and egress are tracked using Supabase presence heartbeats, keeping the active participant list synchronized.
 
-### 2. Native Background Playback & Interruption Management
+### 2. Native Background Playback & Interruption Management *(planned — plan 10)*
 
 - **Operating System Integration**:
-  - iOS: Background audio modes configured via `UIBackgroundModes: ["audio", "background"]`.
-  - Android: Audio focus controls utilizing `android.permission.RECORD_AUDIO` and `android.permission.MODIFY_AUDIO_SETTINGS`.
+  - iOS: the `expo-audio` config plugin adds the `audio` background mode.
+  - Android: the `expo-audio` config plugin adds `MODIFY_AUDIO_SETTINGS` and a media-playback foreground service. The microphone permission is explicitly removed (the app only plays audio).
 - **Focus Transitions**: Transient audio interruptions (e.g., GPS turn-by-turn prompts) duck volume proportionally, while permanent interruptions (e.g., incoming cellular phone calls) pause playback and record the exact playback cursor for resumption upon call completion.
 
 ### 3. Multi-Modal Identity Infrastructure
@@ -119,9 +132,9 @@ graph TD
   - Native SMS Phone OTP verification
   - LinkedIn OAuth integration
   - Traditional Email & Password with cryptographic credential validation
-- **Persistence Layer**: Handled through asynchronous secure storage, validating session expiration silently and refreshing JWTs prior to critical API queries.
+- **Persistence Layer** *(planned — plan 06)*: handled through asynchronous storage, validating session expiration silently and refreshing JWTs prior to critical API queries.
 
-### 4. Cache Tiering & Offline Robustness
+### 4. Cache Tiering & Offline Robustness *(planned — plan 20)*
 
 - Server-state queries (tracks, playlists, artist relations) are indexed and stored via TanStack Query.
 - Network disconnections default to cached metadata alongside offline fallback modes, ensuring playback navigation remains responsive under adverse conditions.
@@ -149,6 +162,8 @@ artists (id, name)
 ```
 
 ### Table Definitions
+
+> The SQL schema, RLS policies and seed data are not in the repository yet *(planned — plan 04)*.
 
 | Table | Identifier | Foreign Relationships | Security & Access Pattern |
 |---|---|---|---|
@@ -199,11 +214,16 @@ SONORA/
 │   ├── supabase.ts              # Client instance and fallback initialization
 │   ├── types.ts                 # TypeScript domain entities and schemas
 │   └── utils.ts                 # Time formatting and numerical utilities
-├── scripts/
-│   └── patch-expo.js            # Build compatibility patch for Expo core modules
+├── lib/__tests__/               # Unit tests (Jest, jest-expo)
+├── lib/__mocks__/supabase.ts    # Typed Supabase client mock for tests
+├── docs/plan_files/             # Implementation plans (roadmap)
+├── .github/workflows/ci.yml     # CI: typecheck, lint, tests
 ├── app.json                     # Native application manifests and plugins
+├── eslint.config.js             # ESLint (eslint-config-expo)
 ├── package.json                 # Dependency definitions and scripts
-└── tsconfig.json                # TypeScript compilation configuration
+├── tsconfig.json                # TypeScript compilation configuration
+├── PROJECT_GUIDE.md             # How the app works today
+└── IMPROVEMENTS.md              # Fork changelog and plan status
 ```
 
 ---
@@ -211,8 +231,8 @@ SONORA/
 ## Local Development & Setup
 
 ### Environment Requirements
-- **Node.js**: `20.x` LTS or greater
-- **Package Manager**: `npm` or `bun`
+- **Node.js**: `^22.13`, `^24.3` (recommended, LTS) or `>=26` — required by Expo SDK 58
+- **Package Manager**: `npm` (the repository ships a `package-lock.json`)
 - **Native SDKs**:
   - Android Studio with SDK Platform 34+
   - Xcode 16+ (macOS only, required for iOS simulator)
@@ -221,10 +241,10 @@ SONORA/
 
 ```bash
 # 1. Clone repository
-git clone https://github.com/venkatesh-yadagiri/sonora.git
-cd sonora
+git clone https://github.com/matteodiperna02/sonora-music-app.git
+cd sonora-music-app
 
-# 2. Install dependencies (runs patch-expo.js automatically via postinstall)
+# 2. Install dependencies
 npm install
 
 # 3. Configure local environment variables
@@ -250,8 +270,10 @@ npx expo start --ios
 # Launch on Android Emulator
 npx expo start --android
 
-# Execute static type checking
-npx tsc --noEmit
+# Static type checking, lint and unit tests (same checks as CI)
+npm run typecheck
+npm run lint
+npm test
 ```
 
 ---

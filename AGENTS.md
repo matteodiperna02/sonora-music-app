@@ -21,11 +21,28 @@ npx expo-doctor             # diagnose dependency and config issues
 npx expo install --fix      # fix incompatible package versions
 ```
 
-Run lint and typecheck before declaring any task done.
+Run lint, typecheck and tests before declaring any task done: `npm run typecheck && npm run lint && npm test` (the same checks run in CI).
+
+## Project workflow
+
+- The project uses **npm** (`package-lock.json`); Node `^22.13 || ^24.3 || >=26`.
+- Work is organised in plans: `docs/plan_files/00-INDEX.md`. One branch per plan; record every implementation in `IMPROVEMENTS.md` (plan status + log entry).
+- `TODO(plan NN)` comments mark code that a later plan rewrites.
 
 ## Navigation & Routing
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
+- Use **Expo Router** for all navigation. Routes live in `app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `app/`.
+- Folder convention (target structure, introduced by plan 03 — `app/providers/` is still being moved out):
+  ```
+  app/          routes only (screens and _layout files)
+  components/   reusable UI components
+  hooks/        custom hooks
+  stores/       Zustand stores
+  providers/    React providers (auth, theme, query)
+  lib/          Supabase client, types, utilities
+  lib/api/      data-access functions, one file per domain
+  supabase/     SQL migrations, seed, Supabase CLI config
+  ```
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Docs: https://docs.expo.dev/router/introduction.md
 

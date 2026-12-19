@@ -60,7 +60,7 @@ export default function LibraryScreen() {
       <View style={styles.albumInfo}>
         <Text style={[styles.albumTitle, { color: t.text }]} numberOfLines={1}>{item.title}</Text>
         <Text style={[styles.albumSubtitle, { color: t.textMuted }]} numberOfLines={1}>
-          {item.artists?.name || "Unknown Artist"}
+          {item.artist?.name || "Unknown Artist"}
         </Text>
       </View>
     </TouchableOpacity>

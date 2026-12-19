@@ -14,7 +14,7 @@ import { TrackArtwork } from "@/components/TrackArtwork";
 import { useAuth } from "@/providers/AuthProvider";
 import { useRoom, useRoomMembers, useRoomTrack } from "@/hooks/useRoom";
 import { joinRoom, leaveRoom, toggleRoomPlayback } from "@/lib/api/rooms";
-import { Room, RoomMember, TrackWithRelations, Profile } from "@/lib/types";
+import { Room, TrackWithRelations } from "@/lib/types";
 import { formatDuration } from "@/lib/utils";
 import { getPublicUrl } from "@/lib/storage";
 
@@ -38,13 +38,7 @@ export default function RoomScreen() {
 
   const { data: trackData } = useRoomTrack(room?.track_id);
 
-  const members: (RoomMember & { profile?: Profile | null })[] = (membersData ?? []).map((m) => ({
-    room_id: m.room_id,
-    user_id: m.user_id,
-    joined_at: m.joined_at,
-    last_seen_at: m.last_seen_at,
-    profile: m.profiles || null,
-  }));
+  const members = membersData ?? [];
   const currentTrack: TrackWithRelations | null = trackData ?? null;
 
   const handleJoin = async () => {

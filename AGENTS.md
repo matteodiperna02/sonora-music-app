@@ -32,17 +32,18 @@ Run lint, typecheck and tests before declaring any task done: `npm run typecheck
 ## Navigation & Routing
 
 - Use **Expo Router** for all navigation. Routes live in `app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `app/`.
-- Folder convention (target structure, introduced by plan 03 — `app/providers/` is still being moved out):
+- Folder convention (introduced by plan 03; `stores/` and `supabase/` are created by later plans):
   ```
   app/          routes only (screens and _layout files)
   components/   reusable UI components
   hooks/        custom hooks
   stores/       Zustand stores
-  providers/    React providers (auth, theme, query)
+  providers/    React providers (auth, theme)
   lib/          Supabase client, types, utilities
   lib/api/      data-access functions, one file per domain
   supabase/     SQL migrations, seed, Supabase CLI config
   ```
+- Import with the `@/` alias (`@/lib/...`, `@/components/...`); screens use hooks from `hooks/` or functions from `lib/api/`, never `supabase.from(...)` directly. Tests go in `__tests__/` next to the code.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Docs: https://docs.expo.dev/router/introduction.md
 

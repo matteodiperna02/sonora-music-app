@@ -184,47 +184,49 @@ artists (id, name)
 
 ```plaintext
 SONORA/
-├── app/
+├── app/                         # Routes only (Expo Router): screens and _layout files
 │   ├── (auth)/                  # Authentication routing group
 │   │   ├── email-signup.tsx     # Email credentials registration
 │   │   ├── linkedin-signup.tsx  # OAuth identification
 │   │   ├── login.tsx            # Standard authentication form
 │   │   ├── phone-signup.tsx     # SMS verification workflow
-│   │   └── welcome.tsx          # Production onboarding gateway
+│   │   └── welcome.tsx          # Onboarding gateway
 │   ├── (tabs)/                  # Primary bottom tab navigator
-│   │   ├── _layout.tsx          # Frosted surface navigation bar
-│   │   ├── index.tsx            # Home feed (Rooms, recent plays, playlists)
-│   │   ├── search.tsx           # Debounced multi-index search
+│   │   ├── _layout.tsx          # Tab bar
+│   │   ├── index.tsx            # Home feed
+│   │   ├── search.tsx           # Search
 │   │   ├── library.tsx          # Playlists, favorites, and collections
-│   │   └── settings.tsx         # Playback quality, cache, and profile
-│   ├── providers/               # Root state & configuration providers
-│   │   ├── queryClient.ts       # TanStack Query configuration
-│   │   ├── SupabaseProvider.tsx # Auth session lifecycle provider
-│   │   └── ThemeProvider.tsx    # Design tokens and themes
+│   │   └── settings.tsx         # Settings and profile
 │   ├── room/
-│   │   └── [id].tsx             # Synchronized room playback screen
-│   ├── _layout.tsx              # Root Stack navigation tree
-│   ├── index.tsx                # Initial splash and route resolver
-│   └── player.tsx               # Modal playback console and queue manager
-├── assets/
-│   ├── screenshots/             # Production UI documentation assets
-│   │   └── login-screen.png     # Interface preview
-│   └── welcome_bg.jpg           # Dynamic splash asset
+│   │   └── [id].tsx             # Listening room screen
+│   ├── _layout.tsx              # Root Stack navigation tree and providers
+│   ├── index.tsx                # Initial route resolver
+│   └── player.tsx               # Playback console and queue
+├── components/                  # Reusable UI (TrackRow, TrackArtwork, SectionHeader, EmptyState, ErrorBanner)
+├── hooks/                       # TanStack Query hooks (useTracks, useLibrary, useRoom)
+├── providers/
+│   ├── AuthProvider.tsx         # Auth session lifecycle provider (useAuth)
+│   └── ThemeProvider.tsx        # Design tokens and theme (useTheme)
 ├── lib/
+│   ├── api/                     # Data-access functions, one file per domain
+│   ├── __mocks__/supabase.ts    # Typed Supabase client mock for tests
+│   ├── queryClient.ts           # TanStack Query configuration
+│   ├── queryKeys.ts             # Centralized query keys
 │   ├── supabase.ts              # Client instance and fallback initialization
-│   ├── types.ts                 # TypeScript domain entities and schemas
+│   ├── types.ts                 # TypeScript domain entities
 │   └── utils.ts                 # Time formatting and numerical utilities
-├── lib/__tests__/               # Unit tests (Jest, jest-expo)
-├── lib/__mocks__/supabase.ts    # Typed Supabase client mock for tests
+├── assets/                      # Icons, splash, welcome background, screenshots
 ├── docs/plan_files/             # Implementation plans (roadmap)
 ├── .github/workflows/ci.yml     # CI: typecheck, lint, tests
 ├── app.json                     # Native application manifests and plugins
 ├── eslint.config.js             # ESLint (eslint-config-expo)
 ├── package.json                 # Dependency definitions and scripts
-├── tsconfig.json                # TypeScript compilation configuration
-├── PROJECT_GUIDE.md             # How the app works today
+├── tsconfig.json                # TypeScript configuration (@/ import alias)
+├── PROJECT_GUIDE.md             # How the app works (analysis of the original code)
 └── IMPROVEMENTS.md              # Fork changelog and plan status
 ```
+
+Tests live next to the code they cover, in `__tests__/` folders.
 
 ---
 

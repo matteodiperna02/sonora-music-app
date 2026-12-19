@@ -19,7 +19,7 @@ Legend: ⬜ to do · 🟨 in progress · ✅ done
 |---|---|---|---|
 | 01 | [Baseline quality: install, typecheck, lint, CI](docs/plan_files/01-quality-typecheck-lint-ci.md) | 0 | ✅ |
 | 02 | [Configuration and dependency cleanup](docs/plan_files/02-config-and-dependency-cleanup.md) | 0 | ✅ |
-| 03 | [Providers out of `app/` and new folder structure](docs/plan_files/03-providers-out-of-app.md) | 0 | ⬜ |
+| 03 | [Providers out of `app/` and new folder structure](docs/plan_files/03-providers-out-of-app.md) | 0 | ✅ |
 | 04 | [Database schema, RLS, Storage, seed and types](docs/plan_files/04-database-schema-rls-storage.md) | 0 | ⬜ |
 | 05 | [Fix artist/album relations](docs/plan_files/05-fix-artist-album-relations.md) | 1 | ⬜ |
 | 06 | [Persistent session and startup](docs/plan_files/06-persistent-session-and-startup.md) | 1 | ⬜ |
@@ -52,6 +52,22 @@ Entries are in reverse chronological order (most recent at the top). For each ne
 - **Verification**: how it was tested (typecheck, lint, tests, run on iOS/Android/web)
 - **Notes**: decisions made, known limitations, things postponed
 ```
+
+### 2026-12-19 — Providers out of `app/` and new folder structure
+- **Plan**: [03 — Providers out of `app/`](docs/plan_files/03-providers-out-of-app.md) (all steps)
+- **What changes** (pure refactor, no behaviour or visual change):
+  - `app/providers/*` moved out of the routes folder: `providers/AuthProvider.tsx` (was `SupabaseProvider`), `providers/ThemeProvider.tsx`, `lib/queryClient.ts`. Expo Router no longer treats them as routes; static web export no longer fails on them.
+  - All imports use the `@/` alias (Metro and Jest resolve it).
+  - Shared components in `components/`: `TrackArtwork`, `TrackRow`, `SectionHeader`, `EmptyState`, `ErrorBanner`, used by Home, Search, Library, the player queue, the room card and the auth screens.
+  - Data layer: `lib/api/{tracks,library,rooms,profiles,session}.ts`, centralized `lib/queryKeys.ts`, hooks in `hooks/`. Screens no longer call `supabase.from(...)` or `useQuery` directly.
+  - Room screen uses theme colors instead of duplicated constants.
+  - Remaining `any` types removed (Library render items, Settings icons).
+- **Main files**: `providers/`, `components/`, `hooks/`, `lib/api/`, `lib/queryKeys.ts`, all screens in `app/`, `package.json` (Jest alias), `README.md`, `AGENTS.md`
+- **Verification**: typecheck, lint, 22 tests (new rendering tests for components and data-layer tests with the Supabase mock), iOS/Android bundles, web dev server (Welcome, Login, Search, Library, Settings) with no errors; static web export completes when the player is stubbed
+- **Notes**:
+  - Known bugs are kept on purpose and tagged in code: `artists(*)` relation naming → plan 05, client-side `sequence_number` → plan 18, whole-catalog albums/artists in Library → plan 14.
+  - The large player artwork keeps its own markup (plan 09); the artwork fallback icon is not centered (kept as-is, plan 12).
+  - Room styles read `palette.dark` at module level: they must become theme-aware when the light theme arrives (plan 16).
 
 ### 2026-12-19 — Configuration and dependency cleanup
 - **Plan**: [02 — Configuration and dependency cleanup](docs/plan_files/02-config-and-dependency-cleanup.md) (steps 1–15; step 16, license, left to the owner)

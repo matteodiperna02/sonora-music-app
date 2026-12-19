@@ -8,6 +8,7 @@ import type { AlbumWithArtist } from "@/lib/api/library";
 import { Artist, TrackWithRelations, Playlist } from "@/lib/types";
 import { TrackRow } from "@/components/TrackRow";
 import { EmptyState } from "@/components/EmptyState";
+import { getPublicUrl } from "@/lib/storage";
 
 type LibraryTab = "playlists" | "tracks" | "albums" | "artists";
 
@@ -51,7 +52,7 @@ export default function LibraryScreen() {
     <TouchableOpacity style={styles.albumCard} onPress={() => router.push(`/album/${item.id}` as any /* TODO(plan 15): remove cast once app/album/[id].tsx exists */)} activeOpacity={0.7}>
       <View style={[styles.albumArtwork, { backgroundColor: t.surfaceElevated }]}>
         {item.artwork_path ? (
-          <Image source={{ uri: item.artwork_path }} style={styles.albumArtworkImage} resizeMode="cover" />
+          <Image source={{ uri: getPublicUrl("artwork", item.artwork_path) ?? undefined }} style={styles.albumArtworkImage} resizeMode="cover" />
         ) : (
           <Ionicons name="albums" size={32} color={t.textMuted} />
         )}

@@ -16,6 +16,7 @@ import { TrackArtwork } from "@/components/TrackArtwork";
 import { useTrack, useTracksByIds } from "@/hooks/useTracks";
 import { TrackWithRelations } from "@/lib/types";
 import { formatDuration } from "@/lib/utils";
+import { getPublicUrl } from "@/lib/storage";
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 
 type PlayerParams = {
@@ -42,7 +43,7 @@ export default function PlayerScreen() {
   const [shuffle, setShuffle] = useState(false);
   const [showQueue, setShowQueue] = useState(false);
 
-  const player = useAudioPlayer(currentTrack?.audio_path ?? null, {
+  const player = useAudioPlayer(getPublicUrl("audio", currentTrack?.audio_path), {
     updateInterval: 200,
     downloadFirst: true,
   });
@@ -77,12 +78,10 @@ export default function PlayerScreen() {
   const position = status.currentTime * 1000;
   const duration = status.duration * 1000;
 
-  // TODO(plan 09): queue/transport callbacks move to the global player store; until then
-  // the React Compiler cannot preserve this manual memoization (harmless, just not optimized).
-  /* eslint-disable react-hooks/preserve-manual-memoization */
+  // TODO(plan 09): queue/transport callbacks move to the global player store.
   const loadTrack = useCallback(async (track: TrackWithRelations, autoPlay = true) => {
     try {
-      await player.replace(track.audio_path);
+      await player.replace(getPublicUrl("audio", track.audio_path));
       setCurrentTrack(track);
       if (autoPlay) {
         await player.play();
@@ -125,7 +124,6 @@ export default function PlayerScreen() {
   }, []);
 
   const toggleShuffle = useCallback(() => setShuffle((prev) => !prev), []);
-  /* eslint-enable react-hooks/preserve-manual-memoization */
 
   const closePlayer = useCallback(() => {
     if (source === "room" && roomId) {
@@ -182,7 +180,7 @@ export default function PlayerScreen() {
         ]}
       >
         {currentTrack.artwork_path ? (
-          <Image source={{ uri: currentTrack.artwork_path }} style={styles.artwork} resizeMode="cover" />
+          <Image source={{ uri: getPublicUrl("artwork", currentTrack.artwork_path) ?? undefined }} style={styles.artwork} resizeMode="cover" />
         ) : (
           <View style={[styles.artwork, { backgroundColor: t.surfaceElevated, justifyContent: "center", alignItems: "center" }]}>
             <Ionicons name="musical-notes" size={80} color={t.textMuted} />

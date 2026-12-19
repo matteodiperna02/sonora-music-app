@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/providers/ThemeProvider";
 import { useAuth } from "@/providers/AuthProvider";
+import { getPublicUrl } from "@/lib/storage";
 
 type SettingsItem = {
   label: string;
@@ -109,7 +110,7 @@ export default function SettingsScreen() {
         <View style={styles.profileCard}>
           <View style={[styles.avatar, { backgroundColor: t.primaryDim }]}>
             {profile?.avatar_url ? (
-              <Image source={{ uri: profile.avatar_url }} style={styles.avatarImage} />
+              <Image source={{ uri: getPublicUrl("avatars", profile.avatar_url) ?? undefined }} style={styles.avatarImage} />
             ) : (
               <Text style={[styles.avatarInitials, { color: t.primary }]}>
                 {profile?.display_name?.charAt(0).toUpperCase() || session.user.email?.charAt(0).toUpperCase() || "U"}

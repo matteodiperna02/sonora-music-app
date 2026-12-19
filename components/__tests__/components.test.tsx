@@ -18,8 +18,8 @@ const track: TrackWithRelations = {
   audio_path: "https://example.com/t1.mp3",
   rights_note: null,
   created_at: "2026-01-01T00:00:00Z",
-  artist: { id: "a1", name: "Aurora" },
-  album: { id: "al1", title: "Lights", artist_id: "a1", artwork_path: null },
+  artist: { id: "a1", name: "Aurora", created_at: "2026-01-01T00:00:00Z" },
+  album: { id: "al1", title: "Lights", artist_id: "a1", artwork_path: null, created_at: "2026-01-01T00:00:00Z" },
 };
 
 describe("TrackRow", () => {

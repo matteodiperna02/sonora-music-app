@@ -8,6 +8,7 @@ import { useNewReleases, useRecommendedTracks } from "@/hooks/useTracks";
 import { TrackWithRelations } from "@/lib/types";
 import { SectionHeader } from "@/components/SectionHeader";
 import { TrackRow } from "@/components/TrackRow";
+import { getPublicUrl } from "@/lib/storage";
 
 function RecentlyPlayed({ data }: { data: TrackWithRelations[] | undefined }) {
   const t = useTheme();
@@ -57,7 +58,7 @@ function RecommendedSection({ data, title }: { data: TrackWithRelations[] | unde
           >
             <View style={[styles.cardArtwork, { backgroundColor: t.surfaceElevated }]}>
               {item.artwork_path ? (
-                <Image source={{ uri: item.artwork_path }} style={styles.cardArtworkImage} resizeMode="cover" />
+                <Image source={{ uri: getPublicUrl("artwork", item.artwork_path) ?? undefined }} style={styles.cardArtworkImage} resizeMode="cover" />
               ) : (
                 <Ionicons name="musical-notes" size={40} color={t.textMuted} />
               )}
@@ -115,7 +116,7 @@ export default function HomeScreen() {
             >
               <View style={[styles.bigCardArtwork, { backgroundColor: t.surfaceElevated }]}>
                 {item.artwork_path ? (
-                  <Image source={{ uri: item.artwork_path }} style={styles.bigCardArtworkImage} resizeMode="cover" />
+                  <Image source={{ uri: getPublicUrl("artwork", item.artwork_path) ?? undefined }} style={styles.bigCardArtworkImage} resizeMode="cover" />
                 ) : (
                   <Ionicons name="musical-notes" size={48} color={t.textMuted} />
                 )}

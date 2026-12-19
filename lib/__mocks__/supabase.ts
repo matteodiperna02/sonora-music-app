@@ -45,6 +45,8 @@ function createQueryBuilder(): MockQueryBuilder {
   return builder;
 }
 
+export const MOCK_SUPABASE_URL = "https://mock.supabase.co";
+
 export const supabase = {
   from: jest.fn((_table: string) => createQueryBuilder()),
   rpc: jest.fn(() => Promise.resolve(nextResult)),
@@ -67,6 +69,13 @@ export const supabase = {
     presenceState: jest.fn(() => ({})),
   })),
   removeChannel: jest.fn(() => Promise.resolve("ok")),
+  storage: {
+    from: jest.fn((bucket: string) => ({
+      getPublicUrl: jest.fn((path: string) => ({
+        data: { publicUrl: `${MOCK_SUPABASE_URL}/storage/v1/object/public/${bucket}/${path}` },
+      })),
+    })),
+  },
 };
 
 export const isSupabaseConfigured = true;

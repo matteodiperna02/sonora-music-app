@@ -16,6 +16,7 @@ import { useRoom, useRoomMembers, useRoomTrack } from "@/hooks/useRoom";
 import { joinRoom, leaveRoom, toggleRoomPlayback } from "@/lib/api/rooms";
 import { Room, RoomMember, TrackWithRelations, Profile } from "@/lib/types";
 import { formatDuration } from "@/lib/utils";
+import { getPublicUrl } from "@/lib/storage";
 
 // Static styles read the theme palette directly (hooks are not available at module level).
 // TODO(plan 16): make these styles theme-aware when the light theme is added.
@@ -165,7 +166,7 @@ export default function RoomScreen() {
             <View style={styles.memberItem}>
               <View style={styles.memberAvatar}>
                 {item.profile?.avatar_url ? (
-                  <Image source={{ uri: item.profile.avatar_url }} style={styles.memberAvatarImage} />
+                  <Image source={{ uri: getPublicUrl("avatars", item.profile.avatar_url) ?? undefined }} style={styles.memberAvatarImage} />
                 ) : (
                   <Text style={styles.memberInitials}>
                     {item.profile?.display_name?.charAt(0).toUpperCase() || "U"}
@@ -211,7 +212,7 @@ export default function RoomScreen() {
                 <View style={styles.memberItem}>
                   <View style={styles.memberAvatar}>
                     {item.profile?.avatar_url ? (
-                      <Image source={{ uri: item.profile.avatar_url }} style={styles.memberAvatarImage} />
+                      <Image source={{ uri: getPublicUrl("avatars", item.profile.avatar_url) ?? undefined }} style={styles.memberAvatarImage} />
                     ) : (
                       <Text style={styles.memberInitials}>
                         {item.profile?.display_name?.charAt(0).toUpperCase() || "U"}

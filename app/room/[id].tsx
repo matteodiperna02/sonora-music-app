@@ -12,8 +12,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/providers/ThemeProvider";
 import { TrackArtwork } from "@/components/TrackArtwork";
 import { useAuth } from "@/providers/AuthProvider";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase";
+import { useRoom, useRoomMembers, useRoomTrack } from "@/hooks/useRoom";
+import { joinRoom, leaveRoom, toggleRoomPlayback } from "@/lib/api/rooms";
 import { Room, RoomMember, TrackWithRelations, Profile } from "@/lib/types";
 import { formatDuration } from "@/lib/utils";
 
@@ -34,42 +34,13 @@ export default function RoomScreen() {
 
   const [showMembers, setShowMembers] = useState(false);
 
-  const { data: roomData } = useQuery({
-    queryKey: ["room", roomId],
-    queryFn: async () => {
-      const { data } = await supabase.from("rooms").select("*").eq("id", roomId).single();
-      return data as Room;
-    },
-    enabled: !!roomId,
-  });
+  const { data: roomData } = useRoom(roomId);
   const room: Room | null = roomData ?? null;
   const isLeader = !!room && room.leader_id === session?.user?.id;
 
-  const { data: membersData } = useQuery({
-    queryKey: ["room-members", roomId],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("room_members")
-        .select("*, profiles(*)")
-        .eq("room_id", roomId);
-      return data as (RoomMember & { profiles?: Profile })[];
-    },
-    enabled: !!roomId,
-  });
+  const { data: membersData } = useRoomMembers(roomId);
 
-  const { data: trackData } = useQuery({
-    queryKey: ["room-track", room?.track_id],
-    queryFn: async () => {
-      if (!room?.track_id) return null;
-      const { data } = await supabase
-        .from("tracks")
-        .select("*, artists(*), albums(*)")
-        .eq("id", room.track_id)
-        .single();
-      return data as TrackWithRelations;
-    },
-    enabled: !!room?.track_id,
-  });
+  const { data: trackData } = useRoomTrack(room?.track_id);
 
   const members: (RoomMember & { profile?: Profile | null })[] = (membersData ?? []).map((m) => ({
     room_id: m.room_id,
@@ -82,29 +53,18 @@ export default function RoomScreen() {
 
   const handleJoin = async () => {
     if (!session?.user || !roomId) return;
-    await supabase.from("room_members").upsert({
-      room_id: roomId,
-      user_id: session.user.id,
-      joined_at: new Date().toISOString(),
-    });
+    await joinRoom(roomId, session.user.id);
   };
 
   const handleLeave = async () => {
     if (!session?.user || !roomId) return;
-    await supabase.from("room_members").delete().eq("room_id", roomId).eq("user_id", session.user.id);
+    await leaveRoom(roomId, session.user.id);
     router.back();
   };
 
   const handlePlayPause = async () => {
     if (!room || !isLeader) return;
-    await supabase
-      .from("rooms")
-      .update({
-        status: room.status === "playing" ? "paused" : "playing",
-        updated_at: new Date().toISOString(),
-        sequence_number: room.sequence_number + 1,
-      })
-      .eq("id", roomId);
+    await toggleRoomPlayback(room);
   };
 
   if (!room) {

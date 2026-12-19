@@ -13,8 +13,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/providers/ThemeProvider";
 import { TrackArtwork } from "@/components/TrackArtwork";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase";
+import { useTrack, useTracksByIds } from "@/hooks/useTracks";
 import { TrackWithRelations } from "@/lib/types";
 import { formatDuration } from "@/lib/utils";
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
@@ -49,33 +48,9 @@ export default function PlayerScreen() {
   });
   const status = useAudioPlayerStatus(player);
 
-  const { data: trackData } = useQuery({
-    queryKey: ["track", trackId],
-    queryFn: async () => {
-      if (!trackId) return null;
-      const { data } = await supabase
-        .from("tracks")
-        .select("*, artists(*), albums(*)")
-        .eq("id", trackId)
-        .single();
-      return data as TrackWithRelations;
-    },
-    enabled: !!trackId,
-  });
+  const { data: trackData } = useTrack(trackId);
 
-  const { data: queueData } = useQuery({
-    queryKey: ["queue", initialQueue?.join(",")],
-    queryFn: async () => {
-      if (!initialQueue?.length) return [];
-      const { data } = await supabase
-        .from("tracks")
-        .select("*, artists(*), albums(*)")
-        .in("id", initialQueue);
-      const sorted = initialQueue.map((id: string) => data?.find((tr: any) => tr.id === id)).filter(Boolean);
-      return sorted as TrackWithRelations[];
-    },
-    enabled: !!initialQueue?.length,
-  });
+  const { data: queueData } = useTracksByIds(initialQueue);
 
   // TODO(plan 09): playback state moves to a global Zustand store; these effects that
   // copy query data into local state go away then. Lint rules disabled until then.

@@ -7,7 +7,7 @@ import { useAuth } from "@/providers/AuthProvider";
 
 type SettingsItem = {
   label: string;
-  icon: any;
+  icon: keyof typeof Ionicons.glyphMap;
   action: string;
   badge?: string;
   toggle?: boolean;

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { Session } from "@supabase/supabase-js";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { createProfile, getProfile } from "@/lib/api/profiles";
 import { Profile } from "@/lib/types";
 
 type AuthContextValue = {
@@ -28,12 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function refreshProfile() {
     if (!isSupabaseConfigured || !session?.user) return;
     try {
-      const { data } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", session.user.id)
-        .single();
-      setProfile(data);
+      setProfile(await getProfile(session.user.id));
     } catch (e) {
       console.warn("refreshProfile error:", e);
     }
@@ -44,13 +40,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const user = session?.user;
     if (!user) return;
     try {
-      const { data: existing } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", user.id)
-        .single();
+      const existing = await getProfile(user.id);
       if (!existing) {
-        await supabase.from("profiles").insert({
+        await createProfile({
           id: user.id,
           display_name: displayName || user.user_metadata?.full_name || user.email?.split("@")[0] || null,
           avatar_url: user.user_metadata?.avatar_url || null,
@@ -79,7 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await supabase.auth.signUp({ email, password });
     if (error) return { error: error.message };
     if (data.user) {
-      await supabase.from("profiles").insert({
+      await createProfile({
         id: data.user.id,
         display_name: displayName,
       });

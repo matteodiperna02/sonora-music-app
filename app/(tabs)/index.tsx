@@ -3,8 +3,8 @@ import { View, Text, FlatList, StyleSheet, TouchableOpacity, Image } from "react
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/providers/ThemeProvider";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase";
+import { useRecentTracks } from "@/hooks/useLibrary";
+import { useNewReleases, useRecommendedTracks } from "@/hooks/useTracks";
 import { TrackWithRelations } from "@/lib/types";
 import { SectionHeader } from "@/components/SectionHeader";
 import { TrackRow } from "@/components/TrackRow";
@@ -76,43 +76,11 @@ function RecommendedSection({ data, title }: { data: TrackWithRelations[] | unde
 export default function HomeScreen() {
   const t = useTheme();
 
-  const { data: recentTracks } = useQuery({
-    queryKey: ["recent-tracks"],
-    queryFn: async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) return [];
-      const { data } = await supabase
-        .from("play_history")
-        .select("track_id, played_at, tracks(*)")
-        .eq("user_id", session.user.id)
-        .order("played_at", { ascending: false })
-        .limit(20);
-      return (data?.map((h) => h.tracks).filter(Boolean) as unknown as TrackWithRelations[]) || [];
-    },
-  });
+  const { data: recentTracks } = useRecentTracks();
 
-  const { data: recommendedTracks } = useQuery({
-    queryKey: ["recommended-tracks"],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("tracks")
-        .select("*, artists(*), albums(*)")
-        .limit(20);
-      return data as TrackWithRelations[];
-    },
-  });
+  const { data: recommendedTracks } = useRecommendedTracks();
 
-  const { data: newReleases } = useQuery({
-    queryKey: ["new-releases"],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("tracks")
-        .select("*, artists(*), albums(*)")
-        .order("created_at", { ascending: false })
-        .limit(20);
-      return data as TrackWithRelations[];
-    },
-  });
+  const { data: newReleases } = useNewReleases();
 
   return (
     <View style={[styles.container, { backgroundColor: t.background }]}>

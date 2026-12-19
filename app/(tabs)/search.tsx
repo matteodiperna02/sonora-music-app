@@ -3,8 +3,7 @@ import { View, Text, StyleSheet, TextInput, FlatList, TouchableOpacity, ScrollVi
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useTheme } from "@/providers/ThemeProvider";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase";
+import { useArtistSearch, useTrackSearch } from "@/hooks/useTracks";
 import { TrackWithRelations } from "@/lib/types";
 import { TrackRow } from "@/components/TrackRow";
 import { EmptyState } from "@/components/EmptyState";
@@ -16,33 +15,9 @@ export default function SearchScreen() {
   const [query, setQuery] = useState("");
   const [showResults, setShowResults] = useState(false);
 
-  const { data: results, isLoading } = useQuery({
-    queryKey: ["search", query],
-    queryFn: async () => {
-      if (!query.trim()) return [];
-      const { data } = await supabase
-        .from("tracks")
-        .select("*, artists(*), albums(*)")
-        .ilike("title", `%${query}%`)
-        .limit(20);
-      return data as TrackWithRelations[];
-    },
-    enabled: query.length >= 2,
-  });
+  const { data: results, isLoading } = useTrackSearch(query);
 
-  const { data: artists } = useQuery({
-    queryKey: ["search-artists", query],
-    queryFn: async () => {
-      if (!query.trim()) return [];
-      const { data } = await supabase
-        .from("artists")
-        .select("*")
-        .ilike("name", `%${query}%`)
-        .limit(10);
-      return data;
-    },
-    enabled: query.length >= 2,
-  });
+  const { data: artists } = useArtistSearch(query);
 
   const handleSearch = (text: string) => {
     setQuery(text);

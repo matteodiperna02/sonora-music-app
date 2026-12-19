@@ -3,9 +3,9 @@ import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image } from "react
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/providers/ThemeProvider";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase";
-import { TrackWithRelations, Playlist } from "@/lib/types";
+import { useFavoriteTracks, useLibraryAlbums, useLibraryArtists, useUserPlaylists } from "@/hooks/useLibrary";
+import type { AlbumWithArtist } from "@/lib/api/library";
+import { Artist, TrackWithRelations, Playlist } from "@/lib/types";
 import { TrackRow } from "@/components/TrackRow";
 import { EmptyState } from "@/components/EmptyState";
 
@@ -15,61 +15,13 @@ export default function LibraryScreen() {
   const t = useTheme();
   const [activeTab, setActiveTab] = useState<LibraryTab>("playlists");
 
-  const { data: playlists } = useQuery({
-    queryKey: ["user-playlists"],
-    queryFn: async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) return [];
-      const { data } = await supabase
-        .from("playlists")
-        .select("*")
-        .eq("owner_id", session.user.id)
-        .order("created_at", { ascending: false });
-      return data as Playlist[];
-    },
-  });
+  const { data: playlists } = useUserPlaylists();
 
-  const { data: favoriteTracks } = useQuery({
-    queryKey: ["favorite-tracks"],
-    queryFn: async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) return [];
-      const { data } = await supabase
-        .from("favorites")
-        .select("track_id, created_at, tracks(*)")
-        .eq("user_id", session.user.id)
-        .order("created_at", { ascending: false });
-      return (data?.map((f) => f.tracks).filter(Boolean) as unknown as TrackWithRelations[]) || [];
-    },
-  });
+  const { data: favoriteTracks } = useFavoriteTracks();
 
-  const { data: albums } = useQuery({
-    queryKey: ["library-albums"],
-    queryFn: async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) return [];
-      const { data } = await supabase
-        .from("albums")
-        .select("*, artists(*)")
-        .order("title")
-        .limit(50);
-      return data;
-    },
-  });
+  const { data: albums } = useLibraryAlbums();
 
-  const { data: artists } = useQuery({
-    queryKey: ["library-artists"],
-    queryFn: async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) return [];
-      const { data } = await supabase
-        .from("artists")
-        .select("*")
-        .order("name")
-        .limit(50);
-      return data;
-    },
-  });
+  const { data: artists } = useLibraryArtists();
 
   const tabs: LibraryTab[] = ["playlists", "tracks", "albums", "artists"];
   const tabLabels = ["Playlists", "Tracks", "Albums", "Artists"];
@@ -95,7 +47,7 @@ export default function LibraryScreen() {
     />
   );
 
-  const renderAlbumItem = ({ item }: { item: any }) => (
+  const renderAlbumItem = ({ item }: { item: AlbumWithArtist }) => (
     <TouchableOpacity style={styles.albumCard} onPress={() => router.push(`/album/${item.id}` as any /* TODO(plan 15): remove cast once app/album/[id].tsx exists */)} activeOpacity={0.7}>
       <View style={[styles.albumArtwork, { backgroundColor: t.surfaceElevated }]}>
         {item.artwork_path ? (
@@ -113,7 +65,7 @@ export default function LibraryScreen() {
     </TouchableOpacity>
   );
 
-  const renderArtistItem = ({ item }: { item: any }) => (
+  const renderArtistItem = ({ item }: { item: Artist }) => (
     <TouchableOpacity style={styles.artistCard} onPress={() => router.push(`/artist/${item.id}` as any /* TODO(plan 15): remove cast once app/artist/[id].tsx exists */)} activeOpacity={0.7}>
       <View style={[styles.artistAvatar, { backgroundColor: t.surfaceElevated }]}>
         <Ionicons name="person" size={28} color={t.textMuted} />

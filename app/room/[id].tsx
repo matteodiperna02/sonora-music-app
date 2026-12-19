@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { useTheme } from "@/providers/ThemeProvider";
+import { palette, useTheme } from "@/providers/ThemeProvider";
 import { TrackArtwork } from "@/components/TrackArtwork";
 import { useAuth } from "@/providers/AuthProvider";
 import { useRoom, useRoomMembers, useRoomTrack } from "@/hooks/useRoom";
@@ -17,14 +17,9 @@ import { joinRoom, leaveRoom, toggleRoomPlayback } from "@/lib/api/rooms";
 import { Room, RoomMember, TrackWithRelations, Profile } from "@/lib/types";
 import { formatDuration } from "@/lib/utils";
 
-const SURFACE = "#1A1A22";
-const BORDER = "rgba(255,255,255,0.08)";
-const BACKGROUND = "#0E0E12";
-const PRIMARY = "#D4A853";
-const TEXT = "#F5F0E8";
-const TEXT_SECONDARY = "#A8A0B8";
-const TEXT_MUTED = "#6B6580";
-const ERROR = "#E0646E";
+// Static styles read the theme palette directly (hooks are not available at module level).
+// TODO(plan 16): make these styles theme-aware when the light theme is added.
+const c = palette.dark;
 
 export default function RoomScreen() {
   const t = useTheme();
@@ -125,19 +120,19 @@ export default function RoomScreen() {
             <TouchableOpacity
               style={[
                 styles.leaderBtn,
-                { backgroundColor: room.status === "playing" ? SURFACE : PRIMARY },
+                { backgroundColor: room.status === "playing" ? t.surface : t.primary },
               ]}
               onPress={handlePlayPause}
             >
               <Ionicons
                 name={room.status === "playing" ? "pause" : "play"}
                 size={24}
-                color={room.status === "playing" ? t.text : BACKGROUND}
+                color={room.status === "playing" ? t.text : t.background}
               />
               <Text
                 style={[
                   styles.leaderBtnText,
-                  { color: room.status === "playing" ? t.text : BACKGROUND },
+                  { color: room.status === "playing" ? t.text : t.background },
                 ]}
               >
                 {room.status === "playing" ? "Pause" : "Play"}
@@ -194,7 +189,7 @@ export default function RoomScreen() {
 
         {isMember && (
           <TouchableOpacity style={styles.leaveBtn} onPress={handleLeave}>
-            <Ionicons name="log-out-outline" size={20} color={ERROR} style={styles.leaveIcon} />
+            <Ionicons name="log-out-outline" size={20} color={t.error} style={styles.leaveIcon} />
             <Text style={styles.leaveText}>Leave Room</Text>
           </TouchableOpacity>
         )}
@@ -245,48 +240,48 @@ export default function RoomScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: BACKGROUND },
+  container: { flex: 1, backgroundColor: c.background },
   loading: { flex: 1, justifyContent: "center", alignItems: "center" },
-  loadingText: { fontSize: 16, color: TEXT_MUTED },
+  loadingText: { fontSize: 16, color: c.textMuted },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 12, gap: 12 },
   backBtn: { padding: 4 },
   headerCenter: { flex: 1, alignItems: "center" },
-  roomTitle: { fontSize: 18, fontWeight: "700", color: TEXT },
-  roomSubtitle: { fontSize: 13, marginTop: 2, color: TEXT_MUTED },
+  roomTitle: { fontSize: 18, fontWeight: "700", color: c.text },
+  roomSubtitle: { fontSize: 13, marginTop: 2, color: c.textMuted },
   membersBtn: { padding: 4 },
   content: { flex: 1, paddingHorizontal: 20, paddingTop: 16 },
-  nowPlaying: { flexDirection: "row", alignItems: "center", gap: 16, padding: 16, backgroundColor: SURFACE, borderRadius: 16, marginBottom: 24, borderWidth: 1, borderColor: BORDER },
+  nowPlaying: { flexDirection: "row", alignItems: "center", gap: 16, padding: 16, backgroundColor: c.surface, borderRadius: 16, marginBottom: 24, borderWidth: 1, borderColor: c.border },
   npInfo: { flex: 1, minWidth: 0 },
-  npLabel: { fontSize: 10, fontWeight: "600", letterSpacing: 1, marginBottom: 4, color: PRIMARY },
-  npTitle: { fontSize: 16, fontWeight: "600", marginBottom: 2, color: TEXT },
-  npArtist: { fontSize: 13, marginBottom: 12, color: TEXT_SECONDARY },
+  npLabel: { fontSize: 10, fontWeight: "600", letterSpacing: 1, marginBottom: 4, color: c.primary },
+  npTitle: { fontSize: 16, fontWeight: "600", marginBottom: 2, color: c.text },
+  npArtist: { fontSize: 13, marginBottom: 12, color: c.textSecondary },
   npProgress: { flexDirection: "row", alignItems: "center", gap: 8 },
-  npTime: { fontSize: 11, fontVariant: ["tabular-nums"], minWidth: 35, color: TEXT_MUTED },
+  npTime: { fontSize: 11, fontVariant: ["tabular-nums"], minWidth: 35, color: c.textMuted },
   npBar: { flex: 1, height: 3, borderRadius: 1.5, backgroundColor: "rgba(255,255,255,0.1)" },
   npFill: { height: "100%", borderRadius: 1.5 },
   leaderControls: { flexDirection: "row", gap: 12, marginBottom: 24 },
-  leaderBtn: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 24, borderWidth: 1, borderColor: BORDER },
+  leaderBtn: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 24, borderWidth: 1, borderColor: c.border },
   leaderBtnText: { fontSize: 14, fontWeight: "600" },
-  joinBtn: { alignSelf: "center", paddingHorizontal: 40, paddingVertical: 16, borderRadius: 24, marginBottom: 24, backgroundColor: PRIMARY },
-  joinBtnText: { color: BACKGROUND, fontSize: 16, fontWeight: "700" },
+  joinBtn: { alignSelf: "center", paddingHorizontal: 40, paddingVertical: 16, borderRadius: 24, marginBottom: 24, backgroundColor: c.primary },
+  joinBtnText: { color: c.background, fontSize: 16, fontWeight: "700" },
   memberListHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
-  sectionTitle: { fontSize: 18, fontWeight: "700", color: TEXT },
-  seeAll: { fontSize: 14, fontWeight: "600", color: PRIMARY },
+  sectionTitle: { fontSize: 18, fontWeight: "700", color: c.text },
+  seeAll: { fontSize: 14, fontWeight: "600", color: c.primary },
   memberItem: { flexDirection: "row", alignItems: "center", paddingVertical: 10, gap: 12 },
-  memberAvatar: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center", position: "relative", overflow: "hidden", backgroundColor: "#25252F" },
+  memberAvatar: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center", position: "relative", overflow: "hidden", backgroundColor: c.surfaceElevated },
   memberAvatarImage: { width: "100%", height: "100%", borderRadius: 22 },
-  memberInitials: { fontSize: 16, fontWeight: "700", color: PRIMARY },
-  leaderBadge: { position: "absolute", bottom: 0, right: 0, width: 16, height: 16, borderRadius: 8, backgroundColor: BACKGROUND, borderWidth: 2, borderColor: BACKGROUND, justifyContent: "center", alignItems: "center" },
+  memberInitials: { fontSize: 16, fontWeight: "700", color: c.primary },
+  leaderBadge: { position: "absolute", bottom: 0, right: 0, width: 16, height: 16, borderRadius: 8, backgroundColor: c.background, borderWidth: 2, borderColor: c.background, justifyContent: "center", alignItems: "center" },
   memberInfo: { flex: 1, minWidth: 0 },
-  memberName: { fontSize: 15, fontWeight: "600", color: TEXT },
-  memberYou: { fontSize: 12, fontWeight: "600", marginTop: 2, color: PRIMARY },
-  separator: { height: 1, marginLeft: 56, backgroundColor: BORDER },
+  memberName: { fontSize: 15, fontWeight: "600", color: c.text },
+  memberYou: { fontSize: 12, fontWeight: "600", marginTop: 2, color: c.primary },
+  separator: { height: 1, marginLeft: 56, backgroundColor: c.border },
   memberListContent: { paddingBottom: 20 },
-  leaveBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 14, borderRadius: 12, borderWidth: 1, marginTop: 16, borderColor: ERROR },
+  leaveBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 14, borderRadius: 12, borderWidth: 1, marginTop: 16, borderColor: c.error },
   leaveIcon: { marginRight: 4 },
-  leaveText: { fontSize: 16, fontWeight: "600", color: ERROR },
+  leaveText: { fontSize: 16, fontWeight: "600", color: c.error },
   membersModal: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(14,14,18,0.9)", zIndex: 100, justifyContent: "flex-end" },
-  membersModalContent: { backgroundColor: SURFACE, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, maxHeight: "80%" },
-  membersModalHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: BORDER },
-  membersModalTitle: { fontSize: 18, fontWeight: "700", color: TEXT },
+  membersModalContent: { backgroundColor: c.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, maxHeight: "80%" },
+  membersModalHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: c.border },
+  membersModalTitle: { fontSize: 18, fontWeight: "700", color: c.text },
 });

@@ -90,7 +90,7 @@ export default function LoginScreen() {
 
       <View style={styles.footer}>
         <TouchableOpacity onPress={() => router.push("/(auth)/email-signup")}>
-          <Text style={[styles.footerText, { color: t.textSecondary }]}>Don't have an account? </Text>
+          <Text style={[styles.footerText, { color: t.textSecondary }]}>Don&apos;t have an account? </Text>
           <Text style={[styles.footerLink, { color: t.primary }]}>Sign up</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={() => router.push("/(auth)/forgot-password" as any /* TODO(plan 07): remove cast once the route exists */)} style={styles.forgotLink}>

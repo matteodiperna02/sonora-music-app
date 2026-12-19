@@ -1,6 +1,6 @@
 import React from "react";
-import { View, Text, FlatList, StyleSheet, TouchableOpacity, Image, RefreshControl } from "react-native";
-import { Link, router } from "expo-router";
+import { View, Text, FlatList, StyleSheet, TouchableOpacity, Image } from "react-native";
+import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../providers/ThemeProvider";
 import { useQuery } from "@tanstack/react-query";
@@ -107,7 +107,6 @@ function RecommendedSection({ data, title }: { data: TrackWithRelations[] | unde
 
 export default function HomeScreen() {
   const t = useTheme();
-  const [refreshing, setRefreshing] = React.useState(false);
 
   const { data: recentTracks } = useQuery({
     queryKey: ["recent-tracks"],
@@ -146,11 +145,6 @@ export default function HomeScreen() {
       return data as TrackWithRelations[];
     },
   });
-
-  const onRefresh = React.useCallback(() => {
-    setRefreshing(true);
-    setTimeout(() => setRefreshing(false), 1000);
-  }, []);
 
   return (
     <View style={[styles.container, { backgroundColor: t.background }]}>

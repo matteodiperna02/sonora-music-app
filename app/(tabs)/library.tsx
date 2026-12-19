@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, ScrollView } from "react-native";
-import { Link, router } from "expo-router";
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image } from "react-native";
+import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../providers/ThemeProvider";
 import { useQuery } from "@tanstack/react-query";

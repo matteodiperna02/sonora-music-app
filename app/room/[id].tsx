@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -6,9 +6,8 @@ import {
   Image,
   TouchableOpacity,
   FlatList,
-  ScrollView,
 } from "react-native";
-import { Link, router, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../providers/ThemeProvider";
 import { useAuth } from "../providers/SupabaseProvider";
@@ -32,10 +31,6 @@ export default function RoomScreen() {
   const params = useLocalSearchParams<{ id: string }>();
   const roomId = params.id;
 
-  const [room, setRoom] = useState<Room | null>(null);
-  const [members, setMembers] = useState<(RoomMember & { profile?: Profile | null })[]>([]);
-  const [currentTrack, setCurrentTrack] = useState<TrackWithRelations | null>(null);
-  const [isLeader, setIsLeader] = useState(false);
   const [showMembers, setShowMembers] = useState(false);
 
   const { data: roomData } = useQuery({
@@ -46,6 +41,8 @@ export default function RoomScreen() {
     },
     enabled: !!roomId,
   });
+  const room: Room | null = roomData ?? null;
+  const isLeader = !!room && room.leader_id === session?.user?.id;
 
   const { data: membersData } = useQuery({
     queryKey: ["room-members", roomId],
@@ -73,32 +70,14 @@ export default function RoomScreen() {
     enabled: !!room?.track_id,
   });
 
-  useEffect(() => {
-    if (roomData) {
-      setRoom(roomData);
-      setIsLeader(roomData.leader_id === session?.user?.id);
-    }
-  }, [roomData, session?.user?.id]);
-
-  useEffect(() => {
-    if (membersData) {
-      setMembers(
-        membersData.map((m) => ({
-          room_id: m.room_id,
-          user_id: m.user_id,
-          joined_at: m.joined_at,
-          last_seen_at: m.last_seen_at,
-          profile: m.profiles || null,
-        }))
-      );
-    }
-  }, [membersData]);
-
-  useEffect(() => {
-    if (trackData) {
-      setCurrentTrack(trackData);
-    }
-  }, [trackData]);
+  const members: (RoomMember & { profile?: Profile | null })[] = (membersData ?? []).map((m) => ({
+    room_id: m.room_id,
+    user_id: m.user_id,
+    joined_at: m.joined_at,
+    last_seen_at: m.last_seen_at,
+    profile: m.profiles || null,
+  }));
+  const currentTrack: TrackWithRelations | null = trackData ?? null;
 
   const handleJoin = async () => {
     if (!session?.user || !roomId) return;

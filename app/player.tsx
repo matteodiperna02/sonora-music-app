@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import {
   View,
   Text,
@@ -15,7 +15,7 @@ import { useTheme } from "./providers/ThemeProvider";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
 import { TrackWithRelations } from "../lib/types";
-import { formatDuration, clamp } from "../lib/utils";
+import { formatDuration } from "../lib/utils";
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 
 type PlayerParams = {
@@ -40,10 +40,7 @@ export default function PlayerScreen() {
   const [queueIndex, setQueueIndex] = useState(0);
   const [repeatMode, setRepeatMode] = useState<"off" | "all" | "one">("off");
   const [shuffle, setShuffle] = useState(false);
-  const [volume, setVolume] = useState(1);
   const [showQueue, setShowQueue] = useState(false);
-  const [dragX, setDragX] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
 
   const player = useAudioPlayer(currentTrack?.audio_path ?? null, {
     updateInterval: 200,
@@ -79,6 +76,9 @@ export default function PlayerScreen() {
     enabled: !!initialQueue?.length,
   });
 
+  // TODO(plan 09): playback state moves to a global Zustand store; these effects that
+  // copy query data into local state go away then. Lint rules disabled until then.
+  /* eslint-disable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps */
   useEffect(() => {
     if (trackData) {
       setCurrentTrack(trackData);
@@ -95,11 +95,15 @@ export default function PlayerScreen() {
       setQueueIndex(initialIndex);
     }
   }, [queueData]);
+  /* eslint-enable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps */
 
   const isPlaying = status.playing;
   const position = status.currentTime * 1000;
   const duration = status.duration * 1000;
 
+  // TODO(plan 09): queue/transport callbacks move to the global player store; until then
+  // the React Compiler cannot preserve this manual memoization (harmless, just not optimized).
+  /* eslint-disable react-hooks/preserve-manual-memoization */
   const loadTrack = useCallback(async (track: TrackWithRelations, autoPlay = true) => {
     try {
       await player.replace(track.audio_path);
@@ -140,31 +144,12 @@ export default function PlayerScreen() {
     }
   }, [position, queueIndex, queue, loadTrack, player]);
 
-  const handleSeek = useCallback(async (value: number) => {
-    await player.seekTo(value / 1000);
-  }, [player]);
-
-  const handleProgressPan = useCallback((gestureState: { dx: number; moveX: number }) => {
-    const width = 300;
-    const clamped = clamp(gestureState.moveX, 0, width);
-    setDragX(clamped);
-    const newPosition = (clamped / width) * duration;
-    setDragX(clamped);
-  }, [duration]);
-
-  const handleProgressStart = useCallback(() => setIsDragging(true), []);
-  const handleProgressEnd = useCallback(() => {
-    setIsDragging(false);
-    const newPosition = (dragX / 300) * duration;
-    handleSeek(newPosition);
-    setDragX(0);
-  }, [dragX, duration, handleSeek]);
-
   const toggleRepeat = useCallback(() => {
     setRepeatMode((prev) => (prev === "off" ? "all" : prev === "all" ? "one" : "off"));
   }, []);
 
   const toggleShuffle = useCallback(() => setShuffle((prev) => !prev), []);
+  /* eslint-enable react-hooks/preserve-manual-memoization */
 
   const closePlayer = useCallback(() => {
     if (source === "room" && roomId) {
@@ -174,14 +159,14 @@ export default function PlayerScreen() {
     }
   }, [source, roomId]);
 
-  const artworkScale = useRef(new Animated.Value(1)).current;
-  const progressAnim = useRef(new Animated.Value(0)).current;
+  const [artworkScale] = useState(() => new Animated.Value(1));
+  const [progressAnim] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     if (duration > 0) {
       progressAnim.setValue(position / duration);
     }
-  }, [position, duration]);
+  }, [position, duration, progressAnim]);
 
   const animateArtwork = useCallback((playing: boolean) => {
     Animated.timing(artworkScale, {
@@ -190,7 +175,7 @@ export default function PlayerScreen() {
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
-  }, []);
+  }, [artworkScale]);
 
   useEffect(() => {
     animateArtwork(isPlaying);

@@ -36,13 +36,16 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "lint": "expo lint"
   },
   "private": true,
   "devDependencies": {
     "@babel/core": "^7.29.7",
     "@expo/metro-runtime": "~58.0.19",
     "@types/react": "^19.3.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
     "typescript": "~6.0.3"
   }
 }

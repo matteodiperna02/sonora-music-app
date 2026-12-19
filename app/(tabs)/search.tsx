@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, StyleSheet, TextInput, FlatList, TouchableOpacity, Image, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { Link, router } from "expo-router";
+import { router } from "expo-router";
 import { useTheme } from "../providers/ThemeProvider";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
@@ -143,7 +143,7 @@ export default function SearchScreen() {
               {!isLoading && (!results?.length && !artists?.length) && (
                 <View style={styles.emptyState}>
                   <Ionicons name="search-outline" size={48} color={t.textMuted} style={styles.emptyIcon} />
-                  <Text style={[styles.emptyText, { color: t.text }]}>No results for "{query}"</Text>
+                  <Text style={[styles.emptyText, { color: t.text }]}>No results for &quot;{query}&quot;</Text>
                   <Text style={[styles.emptySubtext, { color: t.textMuted }]}>Try a different search term</Text>
                 </View>
               )}

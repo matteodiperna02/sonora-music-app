@@ -47,7 +47,7 @@ The project has never been verified: `node_modules` is missing, `tsc` and `expo 
 15. [ ] Install Expo's test preset: `npx expo install jest-expo jest @testing-library/react-native` and `@types/jest` as a devDependency.
 16. [ ] Configure `"jest": { "preset": "jest-expo" }` and the `"test": "jest"` script in `package.json`.
 17. [ ] First unit test on [lib/utils.ts](../../lib/utils.ts) (`formatDuration(0) === "0:00"`, `formatDuration(61000) === "1:01"`, `clamp`).
-18. [ ] Prepare a mock of the Supabase client (`__mocks__/lib/supabase.ts`) to reuse in later plans.
+18. [ ] Prepare a mock of the Supabase client (`lib/__mocks__/supabase.ts`: Jest manual mocks for project modules live next to the module) to reuse in later plans.
 
 ### Phase 6 — CI
 19. [ ] Create `.github/workflows/ci.yml` that, on `push` and `pull_request`, runs: checkout, setup Node 20, `npm ci`, `npx tsc --noEmit`, `npx expo lint`, `npm test`.

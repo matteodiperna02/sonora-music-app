@@ -9,12 +9,12 @@ import {
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { useTheme } from "../providers/ThemeProvider";
-import { useAuth } from "../providers/SupabaseProvider";
+import { useTheme } from "@/providers/ThemeProvider";
+import { useAuth } from "@/providers/AuthProvider";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "../../lib/supabase";
-import { Room, RoomMember, TrackWithRelations, Profile } from "../../lib/types";
-import { formatDuration } from "../../lib/utils";
+import { supabase } from "@/lib/supabase";
+import { Room, RoomMember, TrackWithRelations, Profile } from "@/lib/types";
+import { formatDuration } from "@/lib/utils";
 
 const SURFACE = "#1A1A22";
 const BORDER = "rgba(255,255,255,0.08)";

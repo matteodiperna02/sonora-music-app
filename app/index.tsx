@@ -1,5 +1,5 @@
 import { Redirect } from "expo-router";
-import { useAuth } from "./providers/SupabaseProvider";
+import { useAuth } from "@/providers/AuthProvider";
 
 export default function Index() {
   const { session, loading } = useAuth();

@@ -2,11 +2,11 @@ import React, { useState } from "react";
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image } from "react-native";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { useTheme } from "../providers/ThemeProvider";
+import { useTheme } from "@/providers/ThemeProvider";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "../../lib/supabase";
-import { TrackWithRelations, Playlist } from "../../lib/types";
-import { formatDuration } from "../../lib/utils";
+import { supabase } from "@/lib/supabase";
+import { TrackWithRelations, Playlist } from "@/lib/types";
+import { formatDuration } from "@/lib/utils";
 
 type LibraryTab = "playlists" | "tracks" | "albums" | "artists";
 

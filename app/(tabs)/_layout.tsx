@@ -1,7 +1,7 @@
 import React from "react";
 import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { useTheme } from "../providers/ThemeProvider";
+import { useTheme } from "@/providers/ThemeProvider";
 
 export default function TabsLayout() {
   const t = useTheme();

@@ -2,11 +2,11 @@ import React from "react";
 import { View, Text, FlatList, StyleSheet, TouchableOpacity, Image } from "react-native";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { useTheme } from "../providers/ThemeProvider";
+import { useTheme } from "@/providers/ThemeProvider";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "../../lib/supabase";
-import { TrackWithRelations } from "../../lib/types";
-import { formatDuration } from "../../lib/utils";
+import { supabase } from "@/lib/supabase";
+import { TrackWithRelations } from "@/lib/types";
+import { formatDuration } from "@/lib/utils";
 
 function SectionHeader({ title, onSeeAll }: { title: string; onSeeAll?: () => void }) {
   const t = useTheme();

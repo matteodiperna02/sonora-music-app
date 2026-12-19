@@ -1,4 +1,4 @@
-import { clamp, cn, formatDuration } from "../utils";
+import { clamp, cn, formatDuration } from "@/lib/utils";
 
 describe("formatDuration", () => {
   it("formats zero and invalid values as 0:00", () => {

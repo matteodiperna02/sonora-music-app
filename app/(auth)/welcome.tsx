@@ -12,7 +12,7 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
-import { useAuth } from "../providers/SupabaseProvider";
+import { useAuth } from "@/providers/AuthProvider";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 

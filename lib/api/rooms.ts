@@ -1,16 +1,27 @@
+import type { QueryData } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import { Profile, Room, RoomMember } from "@/lib/types";
+import type { Room } from "@/lib/types";
 
-export type RoomMemberRow = RoomMember & { profiles?: Profile };
+const MEMBER_SELECT = "*, profile:profiles(*)" as const;
 
-export async function getRoom(id: string): Promise<Room> {
-  const { data } = await supabase.from("rooms").select("*").eq("id", id).single();
-  return data as Room;
+function selectMembers() {
+  return supabase.from("room_members").select(MEMBER_SELECT);
 }
 
-export async function getRoomMembers(roomId: string): Promise<RoomMemberRow[]> {
-  const { data } = await supabase.from("room_members").select("*, profiles(*)").eq("room_id", roomId);
-  return data as RoomMemberRow[];
+/** A room member with their `profile`. */
+export type RoomMemberWithProfile = QueryData<ReturnType<typeof selectMembers>>[number];
+
+/** The room, or null when it does not exist or is not visible to the user (RLS). */
+export async function getRoom(id: string): Promise<Room | null> {
+  const { data, error } = await supabase.from("rooms").select("*").eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function getRoomMembers(roomId: string): Promise<RoomMemberWithProfile[]> {
+  const { data, error } = await selectMembers().eq("room_id", roomId);
+  if (error) throw error;
+  return data ?? [];
 }
 
 export async function joinRoom(roomId: string, userId: string) {

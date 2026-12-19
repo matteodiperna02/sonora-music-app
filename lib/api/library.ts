@@ -1,55 +1,79 @@
+import type { QueryData } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import { Album, Artist, Playlist, TrackWithRelations } from "@/lib/types";
+import type { Artist, Playlist } from "@/lib/types";
+import { TRACK_SELECT, type TrackWithRelations } from "./tracks";
 import { getCurrentUserId } from "./session";
 
-export type AlbumWithArtist = Album & { artists?: Artist | null };
+// `track:tracks(...)` nests the full track select (artist and album included).
+const HISTORY_SELECT = `played_at, track:tracks(${TRACK_SELECT})` as const;
+const FAVORITE_SELECT = `created_at, track:tracks(${TRACK_SELECT})` as const;
+const ALBUM_SELECT = "*, artist:artists(*)" as const;
+
+function selectAlbums() {
+  return supabase.from("albums").select(ALBUM_SELECT);
+}
+
+/** An album row with its `artist` (null when missing). */
+export type AlbumWithArtist = QueryData<ReturnType<typeof selectAlbums>>[number];
+
+/** Takes the tracks out of history/favorite rows, skipping rows whose track is gone. */
+export function extractTracks(rows: { track: TrackWithRelations | null }[] | null): TrackWithRelations[] {
+  return (rows ?? [])
+    .map((row) => row.track)
+    .filter((track): track is TrackWithRelations => track !== null);
+}
 
 /** Most recent plays of the signed-in user (up to 20 rows, may contain repeats). */
 export async function getRecentTracks(): Promise<TrackWithRelations[]> {
   const userId = await getCurrentUserId();
   if (!userId) return [];
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("play_history")
-    .select("track_id, played_at, tracks(*)")
+    .select(HISTORY_SELECT)
     .eq("user_id", userId)
     .order("played_at", { ascending: false })
     .limit(20);
-  return (data?.map((h) => h.tracks).filter(Boolean) as unknown as TrackWithRelations[]) || [];
+  if (error) throw error;
+  return extractTracks(data);
 }
 
 export async function getUserPlaylists(): Promise<Playlist[]> {
   const userId = await getCurrentUserId();
   if (!userId) return [];
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("playlists")
     .select("*")
     .eq("owner_id", userId)
     .order("created_at", { ascending: false });
-  return data as Playlist[];
+  if (error) throw error;
+  return data ?? [];
 }
 
 export async function getFavoriteTracks(): Promise<TrackWithRelations[]> {
   const userId = await getCurrentUserId();
   if (!userId) return [];
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("favorites")
-    .select("track_id, created_at, tracks(*)")
+    .select(FAVORITE_SELECT)
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
-  return (data?.map((f) => f.tracks).filter(Boolean) as unknown as TrackWithRelations[]) || [];
+  if (error) throw error;
+  return extractTracks(data);
 }
 
 // NOTE(plan 14): returns the whole catalog, not the user's saved albums/artists.
 export async function getLibraryAlbums(): Promise<AlbumWithArtist[]> {
   const userId = await getCurrentUserId();
   if (!userId) return [];
-  const { data } = await supabase.from("albums").select("*, artists(*)").order("title").limit(50);
-  return data as AlbumWithArtist[];
+  const { data, error } = await selectAlbums().order("title").limit(50);
+  if (error) throw error;
+  return data ?? [];
 }
 
 export async function getLibraryArtists(): Promise<Artist[]> {
   const userId = await getCurrentUserId();
   if (!userId) return [];
-  const { data } = await supabase.from("artists").select("*").order("name").limit(50);
-  return data as Artist[];
+  const { data, error } = await supabase.from("artists").select("*").order("name").limit(50);
+  if (error) throw error;
+  return data ?? [];
 }

@@ -16,8 +16,8 @@ export default function LoginScreen() {
   const handleLogin = async () => {
     setError("");
     const { error } = await emailLogin(email, password);
+    // On success the session changes and the protected routes in app/_layout.tsx open the tabs.
     if (error) setError(error);
-    else router.replace("/(tabs)");
   };
 
   const handleGoogle = async () => {

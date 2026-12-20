@@ -32,8 +32,8 @@ export default function PhoneSignupScreen() {
       return;
     }
     const { error } = await verifyOtp(phone, code);
+    // On success the session changes and the protected routes in app/_layout.tsx open the tabs.
     if (error) setError(error);
-    else router.replace("/(tabs)");
   };
 
   const inputStyle = [styles.input, { backgroundColor: t.surface, color: t.text, borderColor: t.border }];

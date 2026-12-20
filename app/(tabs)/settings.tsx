@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/providers/ThemeProvider";
 import { useAuth } from "@/providers/AuthProvider";
 import { getPublicUrl } from "@/lib/storage";
+import { confirm } from "@/lib/confirm";
 
 type SettingsItem = {
   label: string;
@@ -76,11 +77,14 @@ export default function SettingsScreen() {
   const [dataSaver, setDataSaver] = useState(false);
   const [offlineMode, setOfflineMode] = useState(false);
 
-  const handleSignOut = () => {
-    Alert.alert("Sign out", "Are you sure you want to sign out?", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Sign out", style: "destructive", onPress: signOut },
-    ]);
+  const handleSignOut = async () => {
+    const ok = await confirm({
+      title: "Sign out",
+      message: "Are you sure you want to sign out?",
+      confirmText: "Sign out",
+      destructive: true,
+    });
+    if (ok) await signOut();
   };
 
   const handleItemPress = (item: SettingsItem) => {

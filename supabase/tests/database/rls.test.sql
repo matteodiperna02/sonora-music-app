@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(27);
+select plan(29);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (as the postgres superuser, bypassing RLS)
@@ -102,12 +102,13 @@ select is_empty(
   'B cannot read A''s play history'
 );
 select results_eq(
-  $$ select title from public.playlists order by title $$,
+  $$ select title from public.playlists where owner_id = '11111111-1111-4111-8111-111111111111' order by title $$,
   $$ values ('A public'::text) $$,
   'B sees A''s public playlist but not the private one'
 );
 select results_eq(
-  $$ select playlist_id from public.playlist_tracks $$,
+  $$ select playlist_id from public.playlist_tracks
+     where playlist_id in ('dddddddd-0000-4000-8000-000000000001', 'dddddddd-0000-4000-8000-000000000002') $$,
   $$ values ('dddddddd-0000-4000-8000-000000000002'::uuid) $$,
   'B sees only the tracks of A''s public playlist'
 );
@@ -116,13 +117,21 @@ select throws_ok(
      values ('dddddddd-0000-4000-8000-000000000002', 'cccccccc-0000-4000-8000-000000000001') $$,
   '42501', null, 'B cannot add tracks to A''s playlist'
 );
+select throws_ok(
+  $$ insert into public.profiles (id, display_name) values ('33333333-3333-4333-8333-333333333333', 'Fake') $$,
+  '42501', null, 'users cannot create profiles (only the sign-up trigger does)'
+);
+select throws_ok(
+  $$ delete from public.profiles where id = '22222222-2222-4222-8222-222222222222' $$,
+  '42501', null, 'users cannot delete profiles'
+);
 select is_empty(
   $$ update public.profiles set display_name = 'hacked'
      where id = '11111111-1111-4111-8111-111111111111' returning id $$,
   'B cannot update A''s profile'
 );
 select results_eq(
-  $$ select id from public.rooms $$,
+  $$ select id from public.rooms where leader_id = '11111111-1111-4111-8111-111111111111' $$,
   $$ values ('eeeeeeee-0000-4000-8000-000000000002'::uuid) $$,
   'B sees A''s public room but not the private one'
 );

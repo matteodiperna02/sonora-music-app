@@ -1,35 +1,42 @@
 import { createClient } from "@supabase/supabase-js";
-import Constants from "expo-constants";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { AppState, Platform } from "react-native";
 import type { Database } from "@/lib/database.types";
 
-const extra = (Constants.expoConfig?.extra || {}) as Record<string, string>;
-const supabaseUrl = extra.supabaseUrl || process.env.EXPO_PUBLIC_SUPABASE_URL || "";
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
 // The publishable key (sb_publishable_...) replaces the legacy anon key; the old
 // variable name is still accepted so existing .env files keep working.
 const supabaseKey =
-  extra.supabasePublishableKey ||
-  process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ||
-  "";
+  process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "";
 
+/** False when the environment variables are missing: the app shows a banner (BackendStatusBanner). */
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseKey);
 
-if (!isSupabaseConfigured) {
-  console.warn(
-    "Supabase credentials not configured. Running in offline/demo mode. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY in .env.local (see README).",
-  );
-}
+const isNative = Platform.OS !== "web";
 
 export const supabase = createClient<Database>(
   supabaseUrl || "https://placeholder-sonora.supabase.co",
   supabaseKey || "placeholder-publishable-key",
   {
     auth: {
-      // TODO(plan 06): persist the session with AsyncStorage.
-      storage: undefined,
+      // Native: keep the session in AsyncStorage so it survives restarts.
+      // Web: supabase-js uses localStorage by default (and memory during static rendering).
+      ...(isNative ? { storage: AsyncStorage } : {}),
       autoRefreshToken: isSupabaseConfigured,
       persistSession: isSupabaseConfigured,
       detectSessionInUrl: false,
     },
-  }
+  },
 );
+
+// On native the token is refreshed only while the app is in the foreground.
+// Registered once, at module level. On web supabase-js follows page visibility itself.
+if (isNative && isSupabaseConfigured) {
+  AppState.addEventListener("change", (state) => {
+    if (state === "active") {
+      supabase.auth.startAutoRefresh();
+    } else {
+      supabase.auth.stopAutoRefresh();
+    }
+  });
+}

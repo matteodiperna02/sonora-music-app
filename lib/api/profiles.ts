@@ -1,11 +1,12 @@
 import { supabase } from "@/lib/supabase";
-import { Profile } from "@/lib/types";
+import type { Profile } from "@/lib/types";
 
+/**
+ * The user's profile. Profiles are created by the database trigger
+ * `handle_new_user` at sign-up, so the app only reads (and later updates) them.
+ */
 export async function getProfile(userId: string): Promise<Profile | null> {
-  const { data } = await supabase.from("profiles").select("*").eq("id", userId).single();
-  return data as Profile | null;
-}
-
-export async function createProfile(profile: Pick<Profile, "id"> & Partial<Pick<Profile, "display_name" | "avatar_url">>) {
-  await supabase.from("profiles").insert(profile);
+  const { data, error } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
+  if (error) throw error;
+  return data;
 }

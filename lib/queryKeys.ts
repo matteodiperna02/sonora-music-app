@@ -3,6 +3,7 @@
  * reads, writes and invalidations always target the same key.
  */
 export const queryKeys = {
+  profile: (userId: string | undefined) => ["profile", userId] as const,
   recentTracks: ["recent-tracks"] as const,
   recommendedTracks: ["recommended-tracks"] as const,
   newReleases: ["new-releases"] as const,

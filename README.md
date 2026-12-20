@@ -96,7 +96,7 @@ graph TD
 | **Tooling & Platform** | Expo SDK `58` (`expo` `58.1.x`) | Continuous Native Generation (CNG) pipeline eliminating fragile manual Xcode/Gradle configuration. |
 | **Navigation** | Expo Router `58.1` | File-system-based routing with full type safety (`typedRoutes`), deep linking, and nested stack/tab navigators. |
 | **Audio Processing** | `expo-audio` `58.0.12` | Modern unified playback engine replacing legacy audio modules. Native audio session lifecycle, remote controls, and background service execution. |
-| **Persistence & Auth** | Supabase `@supabase/supabase-js` `2.118` | Managed PostgreSQL database, row-level access control, and identity management. Local AsyncStorage token persistence *(planned — plan 06)*. |
+| **Persistence & Auth** | Supabase `@supabase/supabase-js` `2.118` | Managed PostgreSQL database, row-level access control, and identity management. The session is persisted in AsyncStorage on iOS/Android (localStorage on web). |
 | **Server State** | TanStack Query `v5.105.0` | Cache invalidation, window-focus refetching, query deduplication, and optimistic database updates. |
 | **Client State** | Zustand `v5.0.16` | *(planned — plan 09)* Lightweight state machine managing the active track queue, volume attenuation, repeat modes, and room listeners without re-render thrashing. |
 | **Input Validation** | Zod `v4.6.7` & React Hook Form | *(planned — plan 08)* Runtime schema validation and boundary guarantees for user authentication and profile mutations. |
@@ -132,7 +132,7 @@ graph TD
   - Native SMS Phone OTP verification
   - LinkedIn OAuth integration
   - Traditional Email & Password with cryptographic credential validation
-- **Persistence Layer** *(planned — plan 06)*: handled through asynchronous storage, validating session expiration silently and refreshing JWTs prior to critical API queries.
+- **Persistence Layer**: the session is stored with AsyncStorage (native) or localStorage (web) and restored at startup behind the splash screen; tokens are refreshed automatically while the app is in the foreground. Routes are protected with Expo Router's `Stack.Protected`: signing out or losing the session returns to Welcome from any screen.
 
 ### 4. Cache Tiering & Offline Robustness *(planned — plan 20)*
 

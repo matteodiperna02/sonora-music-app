@@ -22,7 +22,7 @@ Legend: ⬜ to do · 🟨 in progress · ✅ done
 | 03 | [Providers out of `app/` and new folder structure](docs/plan_files/03-providers-out-of-app.md) | 0 | ✅ |
 | 04 | [Database schema, RLS, Storage, seed and types](docs/plan_files/04-database-schema-rls-storage.md) | 0 | ✅ (local; cloud → 21) |
 | 05 | [Fix artist/album relations](docs/plan_files/05-fix-artist-album-relations.md) | 1 | ✅ |
-| 06 | [Persistent session and startup](docs/plan_files/06-persistent-session-and-startup.md) | 1 | ⬜ |
+| 06 | [Persistent session and startup](docs/plan_files/06-persistent-session-and-startup.md) | 1 | ✅ |
 | 07 | [Authentication: mobile OAuth and password recovery](docs/plan_files/07-auth-oauth-and-password-recovery.md) | 1 | ⬜ |
 | 08 | [Validation with Zod + React Hook Form](docs/plan_files/08-validation-zod-react-hook-form.md) | 1 | ⬜ |
 | 09 | [Global player with Zustand and mini-player](docs/plan_files/09-global-player-zustand.md) | 2 | ⬜ |
@@ -58,6 +58,24 @@ Entries are in reverse chronological order (most recent at the top). For each ne
 - **Verification**: how it was tested (typecheck, lint, tests, run on iOS/Android/web)
 - **Notes**: decisions made, known limitations, things postponed
 ```
+
+### 2026-12-20 — Persistent session, protected routes and splash screen
+- **Plan**: [06 — Persistent session and startup](docs/plan_files/06-persistent-session-and-startup.md) (all steps)
+- **What changes**:
+  - **You stay signed in**: the session is saved with AsyncStorage on iOS/Android (localStorage on web) and restored at startup. The token is refreshed only while the app is in the foreground (`AppState` listener registered once in `lib/supabase.ts`).
+  - **No Welcome flash**: `loading` stays true until the stored session has been read; the native splash screen stays up meanwhile (`components/SplashScreenController.tsx`) and the navigator is mounted only then, so a deep link opened at startup (e.g. `/settings`) is not lost.
+  - **Protected routes** with Expo Router's `Stack.Protected` in `app/_layout.tsx`: tabs, player and rooms exist only with a session, the sign-in flow only without. Signing out or an expired session returns to Welcome from any screen, and "back" cannot reopen the protected screens. `app/index.tsx` and the manual `router.replace("/(tabs)")` calls in the login screens are gone; the new `app/(auth)/_layout.tsx` makes Welcome the first screen of the sign-in flow.
+  - **Profiles only from the database**: the client no longer creates profiles; sign-up passes the display name in the metadata and the `handle_new_user` trigger uses it. The profile is loaded with TanStack Query. New migration removes the profiles insert policy and the insert/delete privileges.
+  - **Sign-out clears the cache** (`SIGNED_OUT` → `queryClient.clear()`), so the next user never sees the previous user's data.
+  - **Sign out now works on web**: React Native Web ignores `Alert.alert` buttons, so the confirmation did nothing; `lib/confirm.ts` uses the browser dialog on web and `Alert` on native.
+  - Without the Supabase environment variables the app shows a "Backend not configured" banner (`components/BackendStatusBanner.tsx`) instead of only a console warning. The unused `expo-constants` `extra` config read was removed.
+- **Main files**: `lib/supabase.ts`, `providers/AuthProvider.tsx`, `app/_layout.tsx`, `app/(auth)/_layout.tsx`, `components/SplashScreenController.tsx`, `components/BackendStatusBanner.tsx`, `lib/confirm.ts`, `lib/api/profiles.ts`, `app/(tabs)/settings.tsx`, login screens, `supabase/migrations/20261219130000_profiles_created_by_trigger.sql`, `jest.setup.ts`.
+- **Verification**: typecheck and lint clean; 36 Jest tests (4 new for the AuthProvider: loading until the session is read, signed-out start, cache cleared on `SIGNED_OUT`, display name passed to sign-up); 29 pgTAP tests (2 new: users cannot create or delete profiles). End-to-end in a headless browser against the local database: signed out `/` and deep link `/settings` → Welcome; sign in → Home with the seeded tracks; reload → still signed in; deep link `/settings` → Settings with the name set by the trigger; sign out → Welcome; browser back and reload stay on Welcome; no console errors.
+- **Notes**:
+  - Not tested on a physical phone or simulator: persistence on native relies on AsyncStorage (the setup recommended by Supabase). The splash screen is only visible in release builds (Expo Go and dev builds do not reproduce it).
+  - AsyncStorage is not encrypted: evaluate `expo-secure-store` before publishing (see plan 06 risks).
+  - The RLS tests no longer depend on data already in the database (they only look at their own fixture rows).
+  - Settings' "About" still uses `Alert.alert`, which does nothing on web: plan 16 reworks Settings.
 
 ### 2026-12-19 — Artist and album shown everywhere (fix "Unknown Artist")
 - **Plan**: [05 — Fix artist/album relations](docs/plan_files/05-fix-artist-album-relations.md) (all steps)

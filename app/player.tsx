@@ -53,7 +53,7 @@ export default function PlayerScreen() {
 
   const { data: queueData } = useTracksByIds(initialQueue);
 
-  // TODO(plan 09): playback state moves to a global Zustand store; these effects that
+  // TODO(plan 11): playback state moves to a global Zustand store; these effects that
   // copy query data into local state go away then. Lint rules disabled until then.
   /* eslint-disable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps */
   useEffect(() => {
@@ -78,7 +78,7 @@ export default function PlayerScreen() {
   const position = status.currentTime * 1000;
   const duration = status.duration * 1000;
 
-  // TODO(plan 09): queue/transport callbacks move to the global player store.
+  // TODO(plan 11): queue/transport callbacks move to the global player store.
   const loadTrack = useCallback(async (track: TrackWithRelations, autoPlay = true) => {
     try {
       await player.replace(getPublicUrl("audio", track.audio_path));

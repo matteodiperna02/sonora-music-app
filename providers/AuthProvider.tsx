@@ -59,7 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(newSession);
       if (event === "SIGNED_OUT") {
         // Do not show the previous user's data to the next one.
-        // TODO(plan 09): also reset the player store here.
+        // TODO(plan 11): also reset the player store here.
         queryClient.clear();
       }
     });
@@ -75,7 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function googleLogin() {
-    // TODO(plan 07): mobile OAuth flow (redirect URL + WebBrowser).
+    // TODO(plan 19): mobile OAuth flow (redirect URL + WebBrowser).
     const { error } = await supabase.auth.signInWithOAuth({ provider: "google" });
     if (error) console.warn("Google login error:", error.message);
   }

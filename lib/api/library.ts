@@ -61,7 +61,7 @@ export async function getFavoriteTracks(): Promise<TrackWithRelations[]> {
   return extractTracks(data);
 }
 
-// NOTE(plan 14): returns the whole catalog, not the user's saved albums/artists.
+// NOTE(plan 16): returns the whole catalog; the Library tab is removed or reworked in plan 16.
 export async function getLibraryAlbums(): Promise<AlbumWithArtist[]> {
   const userId = await getCurrentUserId();
   if (!userId) return [];

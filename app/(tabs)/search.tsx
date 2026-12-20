@@ -72,7 +72,7 @@ export default function SearchScreen() {
                     showsHorizontalScrollIndicator={false}
                     contentContainerStyle={styles.horizontalList}
                     renderItem={({ item }) => (
-                      <TouchableOpacity style={styles.artistCard} onPress={() => router.push(`/artist/${item.id}` as any /* TODO(plan 15): remove cast once app/artist/[id].tsx exists */)}>
+                      <TouchableOpacity style={styles.artistCard} onPress={() => router.push(`/artist/${item.id}` as any /* TODO(plan 16): artist pages are out of scope; remove this link */)}>
                         <View style={[styles.artistAvatar, { backgroundColor: t.surfaceElevated }]}>
                           <Ionicons name="person" size={28} color={t.textMuted} />
                         </View>

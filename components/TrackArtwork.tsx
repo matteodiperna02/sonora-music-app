@@ -28,7 +28,7 @@ export function TrackArtwork({ uri, size, radius = 6, iconSize, style }: Props) 
       {url ? (
         <Image source={{ uri: url }} style={styles.image} resizeMode="cover" />
       ) : (
-        // NOTE(plan 12): the fallback icon is not centered (kept as-is: no visual change in plan 03).
+        // NOTE(plan 16): the fallback icon is not centered (kept as-is: no visual change in plan 03).
         <Ionicons name="musical-notes" size={iconSize} color={t.textMuted} />
       )}
     </View>

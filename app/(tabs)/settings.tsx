@@ -96,9 +96,9 @@ export default function SettingsScreen() {
       };
       Linking.openURL(urls[item.action] || "https://sonora.app");
     } else if (item.action === "profile") {
-      router.push("/settings/profile" as any); // TODO(plan 16): remove cast once the route exists
+      router.push("/settings/profile" as any); // TODO(plan 17): remove cast once the route exists
     } else if (item.action === "subscription") {
-      router.push("/settings/subscription" as any); // TODO(plan 16): remove cast once the route exists (or hide the item)
+      router.push("/settings/subscription" as any); // TODO(plan 17): remove cast once the route exists (or hide the item)
     } else if (item.action === "about") {
       Alert.alert("Sonora", "Version 1.0.0\nBuild 1\n\nMusic feels closer together.");
     }

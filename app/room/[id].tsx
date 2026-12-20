@@ -19,7 +19,7 @@ import { formatDuration } from "@/lib/utils";
 import { getPublicUrl } from "@/lib/storage";
 
 // Static styles read the theme palette directly (hooks are not available at module level).
-// TODO(plan 16): make these styles theme-aware when the light theme is added.
+// TODO(plan 09): make these styles theme-aware when the light theme is added.
 const c = palette.dark;
 
 export default function RoomScreen() {

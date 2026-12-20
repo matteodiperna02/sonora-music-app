@@ -36,7 +36,7 @@ export async function leaveRoom(roomId: string, userId: string) {
   await supabase.from("room_members").delete().eq("room_id", roomId).eq("user_id", userId);
 }
 
-// NOTE(plan 18): sequence_number and updated_at must be set server-side (RPC); kept as-is here.
+// NOTE(plan 08/13): sequence_number and updated_at must be set server-side (RPC); kept as-is here.
 export async function toggleRoomPlayback(room: Room) {
   await supabase
     .from("rooms")

@@ -28,7 +28,7 @@ export default function LibraryScreen() {
   const tabLabels = ["Playlists", "Tracks", "Albums", "Artists"];
 
   const renderPlaylistItem = ({ item }: { item: Playlist }) => (
-    <TouchableOpacity style={styles.playlistCard} onPress={() => router.push(`/playlist/${item.id}` as any /* TODO(plan 14): remove cast once app/playlist/[id].tsx exists */)} activeOpacity={0.7}>
+    <TouchableOpacity style={styles.playlistCard} onPress={() => router.push(`/playlist/${item.id}` as any /* TODO(plan 16): playlists are out of scope; remove this link */)} activeOpacity={0.7}>
       <View style={[styles.playlistArtwork, { backgroundColor: t.surfaceElevated }]}>
         <Ionicons name="musical-notes" size={32} color={t.primary} />
       </View>
@@ -49,7 +49,7 @@ export default function LibraryScreen() {
   );
 
   const renderAlbumItem = ({ item }: { item: AlbumWithArtist }) => (
-    <TouchableOpacity style={styles.albumCard} onPress={() => router.push(`/album/${item.id}` as any /* TODO(plan 15): remove cast once app/album/[id].tsx exists */)} activeOpacity={0.7}>
+    <TouchableOpacity style={styles.albumCard} onPress={() => router.push(`/album/${item.id}` as any /* TODO(plan 16): album pages are out of scope; remove this link */)} activeOpacity={0.7}>
       <View style={[styles.albumArtwork, { backgroundColor: t.surfaceElevated }]}>
         {item.artwork_path ? (
           <Image source={{ uri: getPublicUrl("artwork", item.artwork_path) ?? undefined }} style={styles.albumArtworkImage} resizeMode="cover" />
@@ -67,7 +67,7 @@ export default function LibraryScreen() {
   );
 
   const renderArtistItem = ({ item }: { item: Artist }) => (
-    <TouchableOpacity style={styles.artistCard} onPress={() => router.push(`/artist/${item.id}` as any /* TODO(plan 15): remove cast once app/artist/[id].tsx exists */)} activeOpacity={0.7}>
+    <TouchableOpacity style={styles.artistCard} onPress={() => router.push(`/artist/${item.id}` as any /* TODO(plan 16): artist pages are out of scope; remove this link */)} activeOpacity={0.7}>
       <View style={[styles.artistAvatar, { backgroundColor: t.surfaceElevated }]}>
         <Ionicons name="person" size={28} color={t.textMuted} />
       </View>

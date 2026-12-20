@@ -2,7 +2,7 @@
 
 This repository is a **fork** of [venkateshyadagiri468/sonora-music-app](https://github.com/venkateshyadagiri468/sonora-music-app).
 
-The original project is a prototype: many features described in the [README](README.md) are not yet implemented in the code, including realtime room synchronization, persistent sessions, the global player and the database schema. This fork aims to complete them.
+The original project is a prototype of a Spotify-like app with listening rooms. This fork turns it into a **rooms-first** app: people who are not together listen to the same music in protected rooms, participants request songs and the owner approves them (see the [product vision](docs/plan_files/00-INDEX.md#product-vision)).
 
 - **How the app works today and what's missing** → [PROJECT_GUIDE.md](PROJECT_GUIDE.md)
 - **Implementation plans (full roadmap)** → [docs/plan_files/](docs/plan_files/00-INDEX.md)
@@ -20,35 +20,36 @@ Legend: ⬜ to do · 🟨 in progress · ✅ done
 | 01 | [Baseline quality: install, typecheck, lint, CI](docs/plan_files/01-quality-typecheck-lint-ci.md) | 0 | ✅ |
 | 02 | [Configuration and dependency cleanup](docs/plan_files/02-config-and-dependency-cleanup.md) | 0 | ✅ |
 | 03 | [Providers out of `app/` and new folder structure](docs/plan_files/03-providers-out-of-app.md) | 0 | ✅ |
-| 04 | [Database schema, RLS, Storage, seed and types](docs/plan_files/04-database-schema-rls-storage.md) | 0 | ✅ (local; cloud → 21) |
-| 05 | [Fix artist/album relations](docs/plan_files/05-fix-artist-album-relations.md) | 1 | ✅ |
-| 06 | [Persistent session and startup](docs/plan_files/06-persistent-session-and-startup.md) | 1 | ✅ |
-| 07 | [Authentication: mobile OAuth and password recovery](docs/plan_files/07-auth-oauth-and-password-recovery.md) | 1 | ⬜ |
-| 08 | [Validation with Zod + React Hook Form](docs/plan_files/08-validation-zod-react-hook-form.md) | 1 | ⬜ |
-| 09 | [Global player with Zustand and mini-player](docs/plan_files/09-global-player-zustand.md) | 2 | ⬜ |
-| 10 | [Background audio and interruptions](docs/plan_files/10-background-audio-and-interruptions.md) | 2 | ⬜ |
-| 11 | [Listening history](docs/plan_files/11-listening-history-play-history.md) | 2 | ⬜ |
-| 12 | [Home](docs/plan_files/12-home-feed.md) | 2 | ⬜ |
-| 13 | [Search](docs/plan_files/13-search.md) | 2 | ⬜ |
-| 14 | [Library, playlists and favorites](docs/plan_files/14-library-playlists-favorites.md) | 2 | ⬜ |
-| 15 | [Artist and album pages](docs/plan_files/15-artist-and-album-pages.md) | 2 | ⬜ |
-| 16 | [Settings and profile](docs/plan_files/16-settings-and-profile.md) | 3 | ⬜ |
-| 17 | [Rooms: creation and access](docs/plan_files/17-rooms-creation-and-access.md) | 4 | ⬜ |
-| 18 | [Rooms: realtime sync and drift](docs/plan_files/18-rooms-realtime-sync-and-drift.md) | 4 | ⬜ |
-| 19 | [Rooms: presence and leadership](docs/plan_files/19-rooms-member-presence.md) | 4 | ⬜ |
-| 20 | [Offline cache and data saver](docs/plan_files/20-offline-cache-and-data-saver.md) | 5 | ⬜ |
-| 21 | [Move the database to Supabase cloud](docs/plan_files/21-supabase-cloud-deployment.md) | — | ⬜ |
+| 04 | [Database schema, RLS, Storage, seed and types](docs/plan_files/04-database-schema-rls-storage.md) | 0 | ✅ (local; cloud → 18) |
+| 05 | [Fix artist/album relations](docs/plan_files/05-fix-artist-album-relations.md) | 0 | ✅ |
+| 06 | [Persistent session and startup](docs/plan_files/06-persistent-session-and-startup.md) | 0 | ✅ |
+| 07 | [Auth essentials and form validation](docs/plan_files/07-auth-essentials-and-form-validation.md) | 1 | ⬜ |
+| 08 | [Rooms data model: protected access, queue, requests](docs/plan_files/08-rooms-data-model-access-and-queue.md) | 2 | ⬜ |
+| 09 | [Rooms: create, join, share, manage](docs/plan_files/09-rooms-create-join-and-manage.md) | 2 | ⬜ |
+| 10 | [Music source: decision and abstraction](docs/plan_files/10-music-source-decision.md) | 2 | ⬜ open decision |
+| 11 | [Global player with Zustand and mini-player](docs/plan_files/11-global-player-zustand.md) | 3 | ⬜ |
+| 12 | [Room queue and song requests](docs/plan_files/12-room-queue-and-song-requests.md) | 3 | ⬜ |
+| 13 | [Rooms: synchronized playback and drift](docs/plan_files/13-room-synchronized-playback.md) | 3 | ⬜ |
+| 14 | [Background audio and interruptions](docs/plan_files/14-background-audio-and-interruptions.md) | 3 | ⬜ |
+| 15 | [Rooms: presence and ownership handover](docs/plan_files/15-room-presence-and-ownership.md) | 3 | ⬜ |
+| 16 | [Home as rooms hub](docs/plan_files/16-home-rooms-hub.md) | 4 | ⬜ |
+| 17 | [Settings and profile](docs/plan_files/17-settings-and-profile.md) | 4 | ⬜ |
+| 18 | [Move the database to Supabase cloud](docs/plan_files/18-supabase-cloud-deployment.md) | 5 | ⬜ |
+| 19 | [Social login (OAuth) — optional](docs/plan_files/19-social-login-oauth.md) | 5 | ⬜ |
+
+Archived plans of the original idea (history, library, artist pages, offline…): [docs/plan_files/archive/](docs/plan_files/archive/README.md).
 
 ## Open points
 
-- **Database in the cloud** — the Supabase backend currently runs **only locally** (Docker, `npm run db:start`). A future implementation plan will move it to a Supabase cloud project: [plan 21](docs/plan_files/21-supabase-cloud-deployment.md). Until then the app works only on this computer or on devices on the same network.
+- **Database in the cloud** — the Supabase backend currently runs **only locally** (Docker, `npm run db:start`). A future implementation plan will move it to a Supabase cloud project: [plan 18](docs/plan_files/18-supabase-cloud-deployment.md) (was plan 21). Until then the app works only on this computer or on devices on the same network.
+- **Music source** — where the songs come from (own catalog, Spotify, YouTube…) is not decided yet: [plan 10](docs/plan_files/10-music-source-decision.md). Until then rooms use the app's own demo catalog.
 - **LICENSE** — the copyright line comes from the Expo template ("650 Industries"); the fork owner must decide the correct holder.
 
 ---
 
 ## Implementation log
 
-Entries are in reverse chronological order (most recent at the top). For each new implementation add an entry in this format:
+Entries are in reverse chronological order (most recent at the top). Entries before 2026-12-20 use the **old plan numbering** (mapping in [archive/README.md](docs/plan_files/archive/README.md) and in the roadmap entry of 2026-12-20). For each new implementation add an entry in this format:
 
 ```markdown
 ### YYYY-MM-DD — Short title
@@ -58,6 +59,20 @@ Entries are in reverse chronological order (most recent at the top). For each ne
 - **Verification**: how it was tested (typecheck, lint, tests, run on iOS/Android/web)
 - **Notes**: decisions made, known limitations, things postponed
 ```
+
+### 2026-12-20 — Roadmap rewritten around listening rooms
+- **What changes**: the project owner defined the product: rooms protected by code/password, one owner and several participants, participants request songs, the owner chooses songs and approves or rejects requests, everyone listens in sync. The roadmap was rewritten around this vision (plans 01–06 unchanged):
+  - new plans: 07 auth essentials + form validation, 08 rooms data model (code + password, roles, queue, requests, RPCs), 09 rooms create/join/manage, 10 music source decision (open), 12 queue and song requests, 16 Home as rooms hub, 19 social login (optional);
+  - kept and adapted: player 09 → 11, synchronized playback 18 → 13 (owner drives playback, queue statuses), background audio 10 → 14, presence 19 → 15 (ownership handover), settings 16 → 17 (trimmed), cloud 21 → 18;
+  - archived (old idea): 07, 08 (merged into new 07/19), 11 history, 12 home feed, 13 search (folded into 12), 14 library, 15 artist/album pages, 17 rooms (replaced by 08/09), 20 offline — see [archive/README.md](docs/plan_files/archive/README.md).
+  - `TODO(plan NN)` comments in the code updated to the new numbers.
+- **Main files**: `docs/plan_files/` (index with the product vision, new and renumbered plans, `archive/`), IMPROVEMENTS.md, README, AGENTS.md, code comments.
+- **Notes**: where the music comes from is still open (plan 10): own catalog (recommended for now), Spotify (developer access for public apps is reported to be very restricted) or YouTube (no background playback allowed). Decide before plan 11.
+
+### 2026-12-20 — Login accepts e-mails with surrounding spaces
+- **What changes**: sign-in and sign-up trim the e-mail before calling Supabase. A copy-pasted e-mail with a trailing space was rejected as "Invalid login credentials" (found during manual testing). The password is not trimmed on purpose.
+- **Main files**: `providers/AuthProvider.tsx`.
+- **Verification**: reproduced against the local Auth API (trailing space → `invalid_credentials`, trimmed → success); the user then signed in from the browser; typecheck and 36 tests pass.
 
 ### 2026-12-20 — Persistent session, protected routes and splash screen
 - **Plan**: [06 — Persistent session and startup](docs/plan_files/06-persistent-session-and-startup.md) (all steps)
@@ -89,7 +104,7 @@ Entries are in reverse chronological order (most recent at the top). For each ne
 - **Notes**: write functions (join/leave room, toggle playback) still ignore errors: plans 17–18 rewrite them.
 
 ### 2026-12-19 — Local database: schema, RLS, Storage, sample data and generated types
-- **Plan**: [04 — Database schema, RLS, Storage, seed and types](docs/plan_files/04-database-schema-rls-storage.md) (all steps except 5 and 29, moved to [plan 21](docs/plan_files/21-supabase-cloud-deployment.md))
+- **Plan**: [04 — Database schema, RLS, Storage, seed and types](docs/plan_files/04-database-schema-rls-storage.md) (all steps except 5 and 29, moved to [plan 18](docs/plan_files/18-supabase-cloud-deployment.md) (was plan 21))
 - **What changes**:
   - The backend can now be recreated from the repo: `npm run db:start` starts Supabase locally in Docker and applies the migrations and the sample data; `npm run db:reset` rebuilds everything from scratch.
   - Migrations in `supabase/migrations/`: the 10 tables (catalog, users, rooms) with constraints, cascades and indexes (trigram indexes for search); `rooms` already has `name`, `is_public`, `invite_code`, `created_at` for plans 17–19; `rooms.status` is the enum `room_status`.
@@ -103,7 +118,7 @@ Entries are in reverse chronological order (most recent at the top). For each ne
 - **Main files**: `supabase/` (config.jsonc, migrations, seed.sql, tests/database/rls.test.sql), `scripts/seed-storage.mjs`, `lib/database.types.ts`, `lib/storage.ts`, `lib/supabase.ts`, `lib/types.ts`, `.env.example`, `.github/workflows/ci.yml`, README, AGENTS.md, new plan 21.
 - **Verification**: `npm run db:reset` from scratch without errors; 27 pgTAP RLS tests pass (two users: B cannot read A's favorites/history/private playlists, cannot modify A's room or profile, cannot join private rooms or upload into A's avatar folder; anon cannot write the catalog or read profiles); `db lint` and Supabase advisors (security + performance) with no warnings; end-to-end check with the publishable key: sign-up → profile created by the trigger → 20 tracks with artist and album → favorite, history, room create/join/toggle → audio URL served (200, audio/wav); web dev server starts with the local configuration. typecheck, lint and 25 Jest tests (3 new for `getPublicUrl`) pass.
 - **Notes**:
-  - The database is local-only (user's choice): moving it to the cloud is [plan 21](docs/plan_files/21-supabase-cloud-deployment.md).
+  - The database is local-only (user's choice): moving it to the cloud is [plan 18](docs/plan_files/18-supabase-cloud-deployment.md) (was plan 21).
   - The `profiles` insert policy keeps the current client-side profile creation working; plan 06 removes it now that the trigger exists.
   - The "Unknown Artist" bug (relations named `artists`/`albums`) is still there on purpose: plan 05.
   - `rooms.sequence_number` is still incremented by the client: plan 18 moves it server-side.

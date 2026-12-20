@@ -26,9 +26,9 @@ Run lint, typecheck and tests before declaring any task done: `npm run typecheck
 ## Project workflow
 
 - The project uses **npm** (`package-lock.json`); Node `^22.13 || ^24.3 || >=26`.
-- Work is organised in plans: `docs/plan_files/00-INDEX.md`. One branch per plan; record every implementation in `IMPROVEMENTS.md` (plan status + log entry).
+- Product: a **rooms-first** app (see the product vision in `docs/plan_files/00-INDEX.md`): protected rooms, one owner, participants request songs, the owner approves. Work is organised in plans: `docs/plan_files/00-INDEX.md` (archived plans of the old idea in `docs/plan_files/archive/`). One branch per plan; record every implementation in `IMPROVEMENTS.md` (plan status + log entry).
 - `TODO(plan NN)` comments mark code that a later plan rewrites.
-- Backend: local Supabase stack in Docker (`npm run db:start`); the database is local-only until plan 21 (cloud). Every schema change is a new migration in `supabase/migrations/`, then `npm run db:types` (regenerates `lib/database.types.ts`, never edit it by hand) and `npm run db:test` (RLS tests). Never put the secret/service_role key in `EXPO_PUBLIC_*` variables.
+- Backend: local Supabase stack in Docker (`npm run db:start`); the database is local-only until plan 18 (cloud). Every schema change is a new migration in `supabase/migrations/`, then `npm run db:types` (regenerates `lib/database.types.ts`, never edit it by hand) and `npm run db:test` (RLS tests). Never put the secret/service_role key in `EXPO_PUBLIC_*` variables.
 
 ## Navigation & Routing
 

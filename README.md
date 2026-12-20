@@ -21,9 +21,11 @@
 
 > **This repository is a fork of [venkateshyadagiri468/sonora-music-app](https://github.com/venkateshyadagiri468/sonora-music-app) under active development.**
 > The original code is a UI prototype: several capabilities described below are **planned, not yet implemented** and are marked with *(planned)*.
+>
+> **Direction of this fork**: Sonora is becoming a **rooms-first** app — people who are not together listen to the same music in rooms protected by a code and an optional password; participants request songs, the owner chooses songs and approves or rejects requests, and everyone hears the same song at the same point. Some sections below still describe the original Spotify-like idea (catalog, playlists, offline); see the [product vision](docs/plan_files/00-INDEX.md#product-vision).
 
 - How the app works today and what is missing → [PROJECT_GUIDE.md](PROJECT_GUIDE.md)
-- Implementation roadmap (20 plans) → [docs/plan_files/00-INDEX.md](docs/plan_files/00-INDEX.md)
+- Implementation roadmap → [docs/plan_files/00-INDEX.md](docs/plan_files/00-INDEX.md)
 - What has been implemented so far → [IMPROVEMENTS.md](IMPROVEMENTS.md)
 
 ---
@@ -98,18 +100,18 @@ graph TD
 | **Audio Processing** | `expo-audio` `58.0.12` | Modern unified playback engine replacing legacy audio modules. Native audio session lifecycle, remote controls, and background service execution. |
 | **Persistence & Auth** | Supabase `@supabase/supabase-js` `2.118` | Managed PostgreSQL database, row-level access control, and identity management. The session is persisted in AsyncStorage on iOS/Android (localStorage on web). |
 | **Server State** | TanStack Query `v5.105.0` | Cache invalidation, window-focus refetching, query deduplication, and optimistic database updates. |
-| **Client State** | Zustand `v5.0.16` | *(planned — plan 09)* Lightweight state machine managing the active track queue, volume attenuation, repeat modes, and room listeners without re-render thrashing. |
-| **Input Validation** | Zod `v4.6.7` & React Hook Form | *(planned — plan 08)* Runtime schema validation and boundary guarantees for user authentication and profile mutations. |
+| **Client State** | Zustand `v5.0.16` | *(planned — plan 11)* Lightweight state machine managing the active track queue, volume attenuation, repeat modes, and room listeners without re-render thrashing. |
+| **Input Validation** | Zod `v4.6.7` & React Hook Form | *(planned — plan 07)* Runtime schema validation and boundary guarantees for user authentication and profile mutations. |
 
 ---
 
 ## Engineering Use Cases & Implementation Architecture
 
-### 1. Collaborative Listening Rooms (Distributed Real-Time Sync) *(planned — plans 17–19)*
+### 1. Collaborative Listening Rooms (Distributed Real-Time Sync) *(planned — plans 08–15)*
 
-> Today the room screen only reads the room once; realtime sync, drift compensation and presence are not implemented yet. Plan 18 also adds server clock-offset estimation, which the formula below assumes.
+> Today the room screen only reads the room once; realtime sync, drift compensation and presence are not implemented yet. Plan 13 also adds server clock-offset estimation, which the formula below assumes.
 
-- **Mechanics**: Each session designates a session host. Playback events (play, pause, seek, track transition) trigger atomic database updates containing a monotonic `sequence_number` and anchor timestamp `updated_at`.
+- **Mechanics**: Each room has an owner who drives playback; participants request songs and the owner approves them (plans 08, 12). Playback events (play, pause, seek, track transition) trigger atomic database updates containing a monotonic `sequence_number` and anchor timestamp `updated_at`.
 - **Drift Compensation**: Subscribed clients calculate delta drift upon receiving updates via WebSocket:
   ```text
   Δt = t_local - t_updated_at
@@ -118,7 +120,7 @@ graph TD
 - If the difference between the local player head and the adjusted target exceeds 250 ms, the client initiates a micro-seek to synchronize playback without audible stuttering.
 - **Presence Tracking**: Member ingress and egress are tracked using Supabase presence heartbeats, keeping the active participant list synchronized.
 
-### 2. Native Background Playback & Interruption Management *(planned — plan 10)*
+### 2. Native Background Playback & Interruption Management *(planned — plan 14)*
 
 - **Operating System Integration**:
   - iOS: the `expo-audio` config plugin adds the `audio` background mode.
@@ -134,7 +136,7 @@ graph TD
   - Traditional Email & Password with cryptographic credential validation
 - **Persistence Layer**: the session is stored with AsyncStorage (native) or localStorage (web) and restored at startup behind the splash screen; tokens are refreshed automatically while the app is in the foreground. Routes are protected with Expo Router's `Stack.Protected`: signing out or losing the session returns to Welcome from any screen.
 
-### 4. Cache Tiering & Offline Robustness *(planned — plan 20)*
+### 4. Cache Tiering & Offline Robustness *(out of scope for now — archived plan 20)*
 
 - Server-state queries (tracks, playlists, artist relations) are indexed and stored via TanStack Query.
 - Network disconnections default to cached metadata alongside offline fallback modes, ensuring playback navigation remains responsive under adverse conditions.
@@ -282,7 +284,7 @@ EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 
 `127.0.0.1` works for the web build and the iOS simulator. On a physical phone use your computer's LAN IP (e.g. `http://192.168.1.20:54321`); on the Android emulator use `http://10.0.2.2:54321`. Never put the secret / `service_role` key in an `EXPO_PUBLIC_*` variable.
 
-The database currently runs **only locally**. Moving it to a Supabase cloud project is planned in [plan 21](docs/plan_files/21-supabase-cloud-deployment.md).
+The database currently runs **only locally**. Moving it to a Supabase cloud project is planned in [plan 18](docs/plan_files/18-supabase-cloud-deployment.md).
 
 ### Database Commands
 

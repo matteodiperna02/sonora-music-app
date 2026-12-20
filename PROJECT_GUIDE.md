@@ -2,6 +2,8 @@
 
 > Document written after a full analysis of the README, `AGENTS.md`, the configuration and **every source file** in the repo (commit `33641f6`).
 > Goal: understand what the app actually does, how it is organized and what's missing, starting from scratch.
+>
+> **Note (2026-12-20)**: this guide describes the **original** project. The fork has since changed direction (rooms-first: protected rooms, song requests, owner approval) and fixed several of the problems listed here. Current direction and plan numbers: [docs/plan_files/00-INDEX.md](docs/plan_files/00-INDEX.md); what has changed: [IMPROVEMENTS.md](IMPROVEMENTS.md). Plan numbers mentioned in this guide follow the old numbering.
 
 ---
 

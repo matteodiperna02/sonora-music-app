@@ -1,4 +1,6 @@
-# 09 — Global player with Zustand, mini-player and full controls
+# 11 — Global player with Zustand, mini-player and full controls
+
+> Adapted to the rooms-first roadmap (was plan 09). The global player is the audio engine that room playback (plan 13) drives; solo listening stays as a secondary use (e.g. the owner previewing a song). Favorites, playlists and artist/album links belong to archived plans: leave them out of the player UI.
 
 **Size**: L · **Prerequisites**: 03, 05 · **Reference**: PROJECT_GUIDE.md §1, §6 (Player), §9 item 8
 
@@ -17,8 +19,8 @@ The player lives inside the [app/player.tsx](../../app/player.tsx) screen (`useS
 - [ ] Playback continues while navigating between screens.
 - [ ] Mini-player above the tab bar; tap → full-screen player presented as a modal.
 - [ ] Real queue (e.g. tapping a track in a list, the queue is the whole list), next/previous, end of track → next, repeat off/all/one, real shuffle.
-- [ ] Draggable progress bar, volume, favorites (linked to plan 14).
-- [ ] The store already supports the `source: "room"` mode used by plan 18.
+- [ ] Draggable progress bar, volume, favorites (linked to archived plan 14 (library)).
+- [ ] The store already supports the `source: "room"` mode used by plan 13.
 
 ## Proposed architecture
 
@@ -67,9 +69,9 @@ Key choice: do **not** use `useAudioPlayer` inside a screen (it is released on u
 19. [ ] Draggable progress bar: use `Gesture.Pan()` from `react-native-gesture-handler` (already installed; requires `GestureHandlerRootView` in the root layout), measuring the real width with `onLayout` (today it's fixed at 300 px). While dragging show the "ghost" position, on release `seekTo`.
 20. [ ] Consider `@react-native-community/slider` (`npx expo install`) as a simpler alternative.
 21. [ ] Volume: slider bound to `player.volume` (0–1). Note: on iOS many users expect the system volume; consider showing only the hardware buttons.
-22. [ ] Heart → `toggleFavorite(trackId)` (plan 14) with optimistic update.
+22. [ ] Heart → `toggleFavorite(trackId)` (archived plan 14 (library)) with optimistic update.
 23. [ ] Share → React Native's `Share.share({ message, url: "sonora://player?trackId=..." })`.
-24. [ ] "…" menu → action sheet: "Add to playlist" (plan 14), "Go to artist"/"Go to album" (plan 15), "Add to queue", "Play next", "Listen in a room" (plan 17).
+24. [ ] "…" menu → action sheet: "Add to playlist" (archived plan 14 (library)), "Go to artist"/"Go to album" (archived plan 15 (artist/album pages)), "Add to queue", "Play next", "Listen in a room" (plan 09).
 25. [ ] Queue: drag & drop reordering (e.g. `react-native-reanimated` + gestures, or a draggable list library compatible with SDK 58) and swipe to remove.
 
 ### Phase 7 — Polish
@@ -86,4 +88,4 @@ Key choice: do **not** use `useAudioPlayer` inside a screen (it is released on u
 
 ## Risks and notes
 - Two player instances active at the same time (old `useAudioPlayer` + new engine) cause double audio: completely remove `useAudioPlayer` from [player.tsx](../../app/player.tsx).
-- Background and lock screen behavior is in plan 10.
+- Background and lock screen behavior is in plan 14.

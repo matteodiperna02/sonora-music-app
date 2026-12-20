@@ -1,6 +1,6 @@
-# 10 — Background audio, lock screen controls and interruption handling
+# 14 — Background audio, lock screen controls and interruption handling
 
-**Size**: M · **Prerequisites**: 09 · **Reference**: PROJECT_GUIDE.md §1, §8 · **Docs**: `https://docs.expo.dev/versions/v58.0.0/sdk/audio/`
+**Size**: M · **Prerequisites**: 11 · **Reference**: PROJECT_GUIDE.md §1, §8 · **Docs**: `https://docs.expo.dev/versions/v58.0.0/sdk/audio/`
 
 ## Problem
 - `setAudioModeAsync` is never called: by default `shouldPlayInBackground` is `false`, so audio stops when the app goes to the background (and on iOS it doesn't play with the silent switch on, depending on the configuration).
@@ -32,7 +32,7 @@
 4. [ ] Create a **development build** (`npx eas-cli@latest build --profile development` or `npx expo run:ios|android`): background audio can't be reliably tested on Expo Go.
 
 ### Phase 2 — Audio mode
-5. [ ] At startup (in `AudioProvider`, plan 09): `await setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: "doNotMix" })`.
+5. [ ] At startup (in `AudioProvider`, plan 11): `await setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: "doNotMix" })`.
 6. [ ] Consider `keepAudioSessionActive` in the player options so audio focus isn't lost between tracks.
 
 ### Phase 3 — Lock screen and notification
@@ -41,7 +41,7 @@
 9. [ ] On every track change: `updateLockScreenMetadata(...)`.
 10. [ ] On `reset()`/logout: `clearLockScreenControls()`.
 11. [ ] Check that the lock screen "next/previous" commands reach the store (check in the docs how they are notified: player event or automatic behavior) and that the play/pause state stays consistent.
-12. [ ] In room mode as a **member** (plan 18): hide next/previous (`showNextTrack: false`), because only the leader is in control.
+12. [ ] In room mode as a **member** (plan 13): hide next/previous (`showNextTrack: false`), because only the owner is in control.
 
 ### Phase 4 — Interruptions
 13. [ ] Define the desired behavior:
@@ -49,7 +49,7 @@
     - end of interruption → do **not** resume automatically (standard music app behavior), or resume only if the interruption was short (to be decided);
     - navigation/voice notifications → with `doNotMix` audio is interrupted; if you prefer volume ducking, weigh the trade-off with lock screen controls (which require `doNotMix`).
 14. [ ] Make sure the store is always derived from `playbackStatusUpdate`: if the system pauses, the button shows "play" without extra logic.
-15. [ ] In room mode (plan 18): after an interruption, on resume the client must **resync** with the room's current position, not resume from where it stopped.
+15. [ ] In room mode (plan 13): after an interruption, on resume the client must **resync** with the room's current position, not resume from where it stopped.
 16. [ ] Manual tests documented in a checklist: incoming call, alarm, Siri/Assistant, navigation app, video in another app, headphones unplugged, Bluetooth disconnected, iOS silent mode.
 
 ### Phase 5 — README cleanup

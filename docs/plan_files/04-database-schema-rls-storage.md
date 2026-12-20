@@ -2,7 +2,7 @@
 
 **Size**: M · **Prerequisites**: none (can run in parallel with 01-03) · **Reference**: PROJECT_GUIDE.md §7
 
-> **Status**: done locally (2026-12-19). Cloud deployment (steps 5 and 29) moved to [plan 21](21-supabase-cloud-deployment.md). Implementation notes: [IMPROVEMENTS.md](../../IMPROVEMENTS.md).
+> **Status**: done locally (2026-12-19). Cloud deployment (steps 5 and 29) moved to [plan 18](18-supabase-cloud-deployment.md) (was plan 21). Implementation notes: [IMPROVEMENTS.md](../../IMPROVEMENTS.md).
 
 ## Problem
 The repo contains no SQL migrations, RLS policies, Storage buckets or sample data. Anyone cloning the project cannot recreate the backend, and the types in [lib/types.ts](../../lib/types.ts) are hand-written (they may diverge from the real DB).
@@ -25,7 +25,7 @@ New: `supabase/config.toml`, `supabase/migrations/*.sql`, `supabase/seed.sql`, `
 2. [x] `npx supabase init` → creates `supabase/config.toml`. *(Supabase CLI 3.x creates `supabase/config.jsonc` instead.)*
 3. [x] `npx supabase start` → starts Postgres, Auth, Storage, Realtime locally and prints URLs and keys.
 4. [x] Create `.env.local` (ignored by git) with the local keys; document in the README how to switch between local and cloud.
-5. [ ] *(postponed to [plan 21](21-supabase-cloud-deployment.md): the database is local-only for now)* Create the cloud project on supabase.com and link it: `npx supabase link --project-ref <ref>`.
+5. [ ] *(postponed to [plan 18](18-supabase-cloud-deployment.md) (was plan 21): the database is local-only for now)* Create the cloud project on supabase.com and link it: `npx supabase link --project-ref <ref>`.
 
 ### Phase 2 — Schema migration (`supabase/migrations/0001_schema.sql`)
 6. [x] Catalog tables: `artists`, `albums`, `tracks` (with `genre`, `language`, `artwork_path`, `audio_path`, `rights_note`, `created_at`). Starting point: the schema in PROJECT_GUIDE.md §7.
@@ -70,7 +70,7 @@ New: `supabase/config.toml`, `supabase/migrations/*.sql`, `supabase/seed.sql`, `
 28. [x] Run `npx supabase db lint` (or the dashboard advisors) to find tables without RLS.
 
 ### Phase 8 — Deploy
-29. [ ] *(postponed to [plan 21](21-supabase-cloud-deployment.md))* `npx supabase db push` to the cloud project.
+29. [ ] *(postponed to [plan 18](18-supabase-cloud-deployment.md) (was plan 21))* `npx supabase db push` to the cloud project.
 30. [x] Update README and `.env.example`. Note: the latest Supabase documentation uses the **publishable key** (`EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) instead of the anon key: consider renaming the variable.
 
 ## Verification

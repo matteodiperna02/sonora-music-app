@@ -1,11 +1,13 @@
-# 21 — Move the database to a Supabase cloud project
+# 18 — Move the database to a Supabase cloud project
+
+> Was plan 21 (renumbered in the rooms-first roadmap).
 
 **Size**: S · **Prerequisites**: 04 · **Reference**: plan 04, phases 1 (step 5) and 8 (postponed here)
 
 ## Problem
 Plan 04 created the whole backend (schema, RLS, Storage, seed, types) but runs it **only locally**, in Docker (`npm run db:start`). As a result:
 - the app works only on the computer where the stack is running, or on devices on the same network (LAN IP);
-- there is no backend for preview/production builds (EAS), for testers, or for OAuth providers, which need a public callback URL (plan 07);
+- there is no backend for preview/production builds (EAS), for testers, or for OAuth providers, which need a public callback URL (plan 19);
 - the demo audio and artwork exist only in the local Storage.
 
 ## Goal / completion criteria
@@ -35,7 +37,7 @@ Modified: `.env.example`, README (setup section), `supabase/config.jsonc` (auth 
 ### Phase 3 — Auth configuration
 9. [ ] Dashboard → Authentication → URL Configuration: set the Site URL and the redirect URLs for the app (`sonora://**`, and the Expo Go / dev client URLs during development). Coordinate with plan 07.
 10. [ ] Decide whether to require e-mail confirmation (enabled by default in the cloud, disabled locally) and configure a real SMTP provider: the built-in one has very low sending limits.
-11. [ ] Configure the OAuth providers (Google, Apple…) with the cloud callback URL (plan 07).
+11. [ ] Configure the OAuth providers (Google, Apple…) with the cloud callback URL (plan 19).
 
 ### Phase 4 — App configuration
 12. [ ] Create `.env.production.local` (ignored by git) or, better, EAS environment variables with `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` of the cloud project.

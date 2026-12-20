@@ -1,100 +1,103 @@
-# Implementation plans — Index and overall roadmap
+# Implementation plans — Index and roadmap
 
-This folder contains one plan for each missing or broken item identified in [PROJECT_GUIDE.md](../../PROJECT_GUIDE.md).
-Files are numbered in the **recommended order of execution**: each plan lists its own prerequisites.
+## Product vision
+
+**Sonora lets people who are not physically together listen to the same music at the same time, in rooms.**
+
+- A **room** is protected: you enter it with its **join code** and, if the owner set one, a **password**.
+- Every room has one **owner** and several **participants**.
+- **Participants request songs** for the queue.
+- **The owner** chooses songs, **approves or rejects requests**, orders the queue and controls playback; everyone hears the same song at the same point.
+
+This replaces the original idea of the upstream project (a Spotify-like streaming app — catalog, playlists, favorites, artist pages — with listening rooms as an extra). The roadmap was rewritten on 2026-12-20 around rooms; plans that only served the old idea are in [archive/](archive/README.md).
+
+**Open decision**: where the music comes from (own catalog, Spotify, YouTube…) — see [plan 10](10-music-source-decision.md). Until it is decided, rooms use the app's own catalog (the demo songs of plan 04).
 
 ## Conventions shared by all plans
 
-- **Target folder structure** (introduced by plan 03 and used by all the others):
+- **Folder structure** (introduced by plan 03):
   ```
   app/            routes only (screens and _layout)
-  components/     reusable UI components (TrackRow, MiniPlayer, …)
-  hooks/          custom hooks (useTracks, useRoomSync, …)
-  stores/         Zustand stores (playerStore, settingsStore)
-  providers/      React providers (Auth, Theme, Query)
+  components/     reusable UI components
+  hooks/          custom hooks
+  stores/         Zustand stores
+  providers/      React providers (Auth, Theme)
   lib/            Supabase client, types, utilities
   lib/api/        data-access functions (one per domain)
-  supabase/       SQL migrations, seed, Supabase CLI config
+  supabase/       SQL migrations, seed, tests, Supabase CLI config
   ```
-- **Installing packages**: always `npx expo install <package>` (the project uses npm, there is a `package-lock.json`).
-- **Before closing any plan**: `npx tsc --noEmit` and `npx expo lint` with no errors (rule from [AGENTS.md](../../AGENTS.md)).
-- **Expo APIs**: the project is on **SDK 58**; the reference documentation is `https://docs.expo.dev/versions/v58.0.0/`. Do not trust examples found online for older SDKs.
+- **Installing packages**: always `npx expo install <package>` (npm project).
+- **Before closing any plan**: `npm run typecheck && npm run lint && npm test` (and `npm run db:test` when the database changes) — same checks as CI.
+- **Database changes**: a new migration, `npm run db:types`, pgTAP tests. Business rules for rooms live in RPC functions, not in the client.
+- **Expo APIs**: the project is on **SDK 58**; reference docs `https://docs.expo.dev/versions/v58.0.0/`.
 - Each plan has: problem, goal and completion criteria, prerequisites, files involved, phases with checkable steps, verification, risks.
 - **Size**: S = a few hours, M = 1–3 days, L = more than 3 days (rough estimate, for one person).
 
 ## List of plans
 
-| # | Plan | Size | Prerequisites |
-|---|---|---|---|
-| 01 | [Baseline quality: install, typecheck, lint, CI](01-quality-typecheck-lint-ci.md) | M | — |
-| 02 | [Configuration and dependency cleanup](02-config-and-dependency-cleanup.md) | S | 01 |
-| 03 | [Move providers out of `app/` and new folder structure](03-providers-out-of-app.md) | S | 01 |
-| 04 | [Database schema, RLS, Storage, seed and generated types](04-database-schema-rls-storage.md) | M | — |
-| 05 | [Fix artist/album relations ("Unknown Artist")](05-fix-artist-album-relations.md) | S | 03, 04 |
-| 06 | [Persistent session and correct startup](06-persistent-session-and-startup.md) | S | 03 |
-| 07 | [Authentication: mobile OAuth, password recovery, email confirmation](07-auth-oauth-and-password-recovery.md) | M | 04, 06 |
-| 08 | [Form validation with Zod + React Hook Form](08-validation-zod-react-hook-form.md) | S | 07 |
-| 09 | [Global player with Zustand, mini-player and full controls](09-global-player-zustand.md) | L | 03, 05 |
-| 10 | [Background audio, lock screen and interruptions](10-background-audio-and-interruptions.md) | M | 09 |
-| 11 | [Recording listening history (`play_history`)](11-listening-history-play-history.md) | S | 04, 09 |
-| 12 | [Home: scrolling, greeting, refresh, active rooms](12-home-feed.md) | M | 05, 11 (17 for rooms) |
-| 13 | [Search: debounce, albums, genres, real recent searches](13-search.md) | M | 05 |
-| 14 | [Library: playlists, favorites, saved albums/artists](14-library-playlists-favorites.md) | L | 04, 09 |
-| 15 | [Artist and album pages](15-artist-and-album-pages.md) | M | 05, 09 |
-| 16 | [Settings and profile](16-settings-and-profile.md) | L | 04, 07, 08 |
-| 17 | [Rooms: creation, listing, access, invites](17-rooms-creation-and-access.md) | M | 04, 09 |
-| 18 | [Rooms: realtime sync and drift compensation](18-rooms-realtime-sync-and-drift.md) | L | 17, 10 |
-| 19 | [Rooms: member presence and leadership handover](19-rooms-member-presence.md) | M | 18 |
-| 20 | [Offline cache, offline mode and data saver](20-offline-cache-and-data-saver.md) | L | 09, 16 |
-| 21 | [Move the database to a Supabase cloud project](21-supabase-cloud-deployment.md) | S | 04 |
+| # | Plan | Size | Prerequisites | Status |
+|---|---|---|---|---|
+| 01 | [Baseline quality: install, typecheck, lint, CI](01-quality-typecheck-lint-ci.md) | M | — | ✅ |
+| 02 | [Configuration and dependency cleanup](02-config-and-dependency-cleanup.md) | S | 01 | ✅ |
+| 03 | [Providers out of `app/` and new folder structure](03-providers-out-of-app.md) | S | 01 | ✅ |
+| 04 | [Database schema, RLS, Storage, seed and generated types](04-database-schema-rls-storage.md) | M | — | ✅ (local) |
+| 05 | [Fix artist/album relations ("Unknown Artist")](05-fix-artist-album-relations.md) | S | 03, 04 | ✅ |
+| 06 | [Persistent session and correct startup](06-persistent-session-and-startup.md) | S | 03 | ✅ |
+| 07 | [Auth essentials (password recovery, e-mail confirmation) and form validation](07-auth-essentials-and-form-validation.md) | M | 04, 06 | ⬜ |
+| 08 | [Rooms data model: owner, protected access, song queue and requests](08-rooms-data-model-access-and-queue.md) | M | 04, 06 | ⬜ |
+| 09 | [Rooms: create, join, share and manage](09-rooms-create-join-and-manage.md) | M | 07, 08 | ⬜ |
+| 10 | [Music source: decision and abstraction](10-music-source-decision.md) | S (+M) | — | ⬜ open decision |
+| 11 | [Global player with Zustand and mini-player](11-global-player-zustand.md) | L | 03, 05 | ⬜ |
+| 12 | [Room queue and song requests](12-room-queue-and-song-requests.md) | L | 08, 09, 10, 11 | ⬜ |
+| 13 | [Rooms: synchronized playback and drift compensation](13-room-synchronized-playback.md) | L | 08, 11, 12 | ⬜ |
+| 14 | [Background audio, lock screen and interruptions](14-background-audio-and-interruptions.md) | M | 11 | ⬜ |
+| 15 | [Rooms: member presence and ownership handover](15-room-presence-and-ownership.md) | M | 13 | ⬜ |
+| 16 | [Home as rooms hub and navigation cleanup](16-home-rooms-hub.md) | M | 09, 12 | ⬜ |
+| 17 | [Settings and profile](17-settings-and-profile.md) | M | 04, 07 | ⬜ |
+| 18 | [Move the database to a Supabase cloud project](18-supabase-cloud-deployment.md) | S | 04 | ⬜ |
+| 19 | [Social login (OAuth) — optional](19-social-login-oauth.md) | M | 07, 18 | ⬜ |
 
 ## Roadmap by phase
 
 ```
-PHASE 0 — Foundations (the project compiles, has a DB, is tidy)
-  01 → 02 → 03        04 (in parallel)
+PHASE 0 — Foundations                         ✅ done
+  01 → 02 → 03        04 → 05        06
 
-PHASE 1 — Basic correctness (what exists actually works)
-  05, 06 → 07 → 08
+PHASE 1 — Accounts that work
+  07
 
-PHASE 2 — Solo listening experience
-  09 → 10 → 11 → 12, 13, 14, 15
+PHASE 2 — Rooms (the product)
+  08 → 09                      10 (decide the music source; can run in parallel)
 
-PHASE 3 — Account and preferences
-  16
+PHASE 3 — Listening together
+  11 → 12 → 13 → 14 → 15
 
-PHASE 4 — Shared listening (Sonora's distinctive feature)
-  17 → 18 → 19
+PHASE 4 — Product polish
+  16, 17
 
-PHASE 5 — Robustness
-  20
-
-CLOUD (can be done any time after 04; needed before 07 OAuth on real devices and before sharing builds)
-  21
+PHASE 5 — Going public
+  18 (cloud: needed before testing with friends on their own phones and before shipping builds)
+  19 (optional)
 ```
 
-At the end of **Phase 2** you have a complete solo streaming app; at the end of **Phase 4** the app delivers what the README promises.
+At the end of **Phase 2** people can create and join protected rooms; at the end of **Phase 3** they can request songs, the owner approves them, and everyone hears the same music in sync.
+
+**Tip**: plan 18 (cloud) can be done earlier, at any time after plan 04, if you want to try rooms with friends on their own phones before Phase 5.
 
 ## Problem → plan map
 
-| Problem (from PROJECT_GUIDE.md) | Plan |
+| Problem | Plan |
 |---|---|
-| Wrong relation names → "Unknown Artist" | 05 |
-| Non-persistent session, race condition on `loading` | 06 |
-| Providers inside `app/` | 03 |
-| Rooms without realtime/audio/drift | 18 |
-| No presence/heartbeat | 19 |
-| No way to create/open rooms | 17 |
-| Incomplete OAuth, orphaned LinkedIn, missing forgot-password | 07 |
-| Non-existent routes (artist, album, playlist, settings/…) | 14, 15, 16 |
-| Zustand unused, local player, fake shuffle/seek/volume | 09 |
-| Zod / React Hook Form unused | 08 |
-| Background audio and interruptions | 10 |
-| `play_history` never written | 11 |
-| Home not scrollable, hard-coded name | 12 |
-| Search without debounce, fake content | 13 |
-| Offline cache, fake switches | 20 |
-| No DB schema / RLS | 04 |
-| Database only local (Docker), no cloud backend | 21 |
-| Unused dependencies, leftover files, wrong permissions, bundle ID | 02 |
-| Typecheck/lint never run, no tests | 01 |
+| No password recovery / e-mail confirmation; manual form validation; dead login buttons | 07 |
+| No room protection (code + password), no queue, no requests, room rules in the client | 08 |
+| Rooms cannot be created, joined, shared or managed from the app | 09 |
+| No decision on where songs come from (licensing) | 10 |
+| Player local to one screen, Zustand unused, fake shuffle/seek/volume | 11 |
+| Participants cannot request songs; owner cannot approve/reject; no live queue | 12 |
+| Rooms without realtime sync / drift compensation | 13 |
+| Background audio and interruptions | 14 |
+| No presence, no ownership handover | 15 |
+| Home/tabs built for the old catalog idea; hard-coded name; dead links | 16 |
+| Settings screens missing, fake switches | 17 |
+| Database only local (Docker) | 18 |
+| Google / Apple / other social logins not working | 19 |

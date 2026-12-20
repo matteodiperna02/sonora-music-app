@@ -81,7 +81,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function emailLogin(email: string, password: string) {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    // Copy-pasted e-mails often carry spaces, which Supabase rejects as wrong credentials.
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     if (error) return { error: error.message };
     return {};
   }
@@ -89,7 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function emailSignup(email: string, password: string, displayName: string) {
     // The profile is created by the database trigger, which reads display_name from the metadata.
     const { error } = await supabase.auth.signUp({
-      email,
+      email: email.trim(),
       password,
       options: { data: { display_name: displayName } },
     });

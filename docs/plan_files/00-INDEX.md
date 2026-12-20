@@ -11,7 +11,9 @@
 
 This replaces the original idea of the upstream project (a Spotify-like streaming app — catalog, playlists, favorites, artist pages — with listening rooms as an extra). The roadmap was rewritten on 2026-12-20 around rooms; plans that only served the old idea are in [archive/](archive/README.md).
 
-**Open decision**: where the music comes from (own catalog, Spotify, YouTube…) — see [plan 10](10-music-source-decision.md). Until it is decided, rooms use the app's own catalog (the demo songs of plan 04).
+**Music source**: the prototype uses the app's **own catalog** (local songs in Supabase Storage). **Open point**: integrations with YouTube and/or Spotify, to be decided later — see [plan 10](10-music-source-decision.md) and the [decision record](../decisions/0001-music-source.md).
+
+**Room access**: every room has a generated **join code** plus an optional **password** (decided 2026-12-20, [plan 08](08-rooms-data-model-access-and-queue.md)).
 
 ## Conventions shared by all plans
 
@@ -46,7 +48,7 @@ This replaces the original idea of the upstream project (a Spotify-like streamin
 | 07 | [Auth essentials (password recovery, e-mail confirmation) and form validation](07-auth-essentials-and-form-validation.md) | M | 04, 06 | ⬜ |
 | 08 | [Rooms data model: owner, protected access, song queue and requests](08-rooms-data-model-access-and-queue.md) | M | 04, 06 | ⬜ |
 | 09 | [Rooms: create, join, share and manage](09-rooms-create-join-and-manage.md) | M | 07, 08 | ⬜ |
-| 10 | [Music source: decision and abstraction](10-music-source-decision.md) | S (+M) | — | ⬜ open decision |
+| 10 | [Music source: decision and abstraction](10-music-source-decision.md) | S (+M) | — | 🟨 decided: own catalog; YouTube/Spotify open |
 | 11 | [Global player with Zustand and mini-player](11-global-player-zustand.md) | L | 03, 05 | ⬜ |
 | 12 | [Room queue and song requests](12-room-queue-and-song-requests.md) | L | 08, 09, 10, 11 | ⬜ |
 | 13 | [Rooms: synchronized playback and drift compensation](13-room-synchronized-playback.md) | L | 08, 11, 12 | ⬜ |
@@ -91,7 +93,7 @@ At the end of **Phase 2** people can create and join protected rooms; at the end
 | No password recovery / e-mail confirmation; manual form validation; dead login buttons | 07 |
 | No room protection (code + password), no queue, no requests, room rules in the client | 08 |
 | Rooms cannot be created, joined, shared or managed from the app | 09 |
-| No decision on where songs come from (licensing) | 10 |
+| Music source abstraction; YouTube/Spotify integrations (open point) | 10 |
 | Player local to one screen, Zustand unused, fake shuffle/seek/volume | 11 |
 | Participants cannot request songs; owner cannot approve/reject; no live queue | 12 |
 | Rooms without realtime sync / drift compensation | 13 |

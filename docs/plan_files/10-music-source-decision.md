@@ -1,6 +1,6 @@
 # 10 — Music source: decision and abstraction
 
-**Size**: S (decision) + M (integration, depends on the choice) · **Prerequisites**: none (decide before plan 11) · **Status**: open — the owner of the project has not chosen yet
+**Size**: S (decision) + M (integration, depends on the choice) · **Prerequisites**: none (decide before plan 11) · **Status**: decided for the prototype (2026-12-20): **own catalog**. YouTube / Spotify integrations remain an open point — [decision record](../decisions/0001-music-source.md)
 
 ## Problem
 Rooms play songs, so the app needs a **source of music**. Today songs are files in the project's own Supabase Storage (the demo catalog synthesized in plan 04). Real, well-known songs are protected by copyright: which source the app uses decides what is legally possible, how synchronization works and what users need.
@@ -23,9 +23,9 @@ Sources (checked 2026-12-20; re-verify before deciding, policies change): [Spoti
 ## Roadmap
 
 ### Phase 1 — Decision
-1. [ ] Discuss the options with the project owner; for A decide where the catalog comes from (royalty-free libraries with a licence that allows streaming in an app, owner uploads, or both).
+1. [x] *(2026-12-20: own catalog for the prototype; YouTube/Spotify to be evaluated later)* Discuss the options with the project owner; for A decide where the catalog comes from (royalty-free libraries with a licence that allows streaming in an app, owner uploads, or both).
 2. [ ] Re-check the current Spotify and YouTube terms if B or C are still on the table.
-3. [ ] Record the decision in `docs/decisions/0001-music-source.md` (context, options, decision, consequences).
+3. [x] Record the decision in `docs/decisions/0001-music-source.md` (context, options, decision, consequences).
 
 ### Phase 2 — Source abstraction (whatever the choice)
 4. [ ] A `MusicSource` interface in `lib/music/`: `search(query)`, `getTrack(id)`, `getPlayableUrl(track)` (or a player adapter for B/C).
@@ -34,7 +34,7 @@ Sources (checked 2026-12-20; re-verify before deciding, policies change): [Spoti
 
 ### Phase 3 — Integration (only if the decision requires it)
 7. [ ] Catalog with real licensed content: import pipeline (metadata + files + `rights_note`), or owner uploads (Storage bucket, size/type limits, moderation and takedown process).
-8. [ ] Other sources: separate plan once chosen.
+8. [ ] Other sources (**open point**: YouTube and/or Spotify, to be decided): separate plan once chosen; re-check their terms first.
 
 ## Verification
 - Decision document merged and linked from the index.

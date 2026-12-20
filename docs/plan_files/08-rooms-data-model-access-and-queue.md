@@ -27,7 +27,7 @@ The product is now built around **listening rooms** (see the vision in the index
 | **Password** | Optional secret chosen by the owner. With a password, code + password are both required. Without one, the code itself acts as the "keyword". |
 | **Queue item** | A song in the room queue, with a status. |
 
-> **Decision to confirm with the user before implementing**: "password or keyword" is modelled as *join code (always) + optional password*. Alternative: the owner chooses a custom keyword instead of the generated code (must then be unique). The recommended option avoids collisions and guessable keywords.
+> **Decision (confirmed by the project owner on 2026-12-20)**: "password or keyword" is modelled as *generated join code (always) + optional password*. The alternative (a custom keyword chosen by the owner) was not adopted.
 
 ### Schema changes (new migration)
 ```

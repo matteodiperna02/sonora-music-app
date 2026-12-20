@@ -26,7 +26,7 @@ Legend: ⬜ to do · 🟨 in progress · ✅ done
 | 07 | [Auth essentials and form validation](docs/plan_files/07-auth-essentials-and-form-validation.md) | 1 | ⬜ |
 | 08 | [Rooms data model: protected access, queue, requests](docs/plan_files/08-rooms-data-model-access-and-queue.md) | 2 | ⬜ |
 | 09 | [Rooms: create, join, share, manage](docs/plan_files/09-rooms-create-join-and-manage.md) | 2 | ⬜ |
-| 10 | [Music source: decision and abstraction](docs/plan_files/10-music-source-decision.md) | 2 | ⬜ open decision |
+| 10 | [Music source: decision and abstraction](docs/plan_files/10-music-source-decision.md) | 2 | 🟨 own catalog decided; YouTube/Spotify open |
 | 11 | [Global player with Zustand and mini-player](docs/plan_files/11-global-player-zustand.md) | 3 | ⬜ |
 | 12 | [Room queue and song requests](docs/plan_files/12-room-queue-and-song-requests.md) | 3 | ⬜ |
 | 13 | [Rooms: synchronized playback and drift](docs/plan_files/13-room-synchronized-playback.md) | 3 | ⬜ |
@@ -42,7 +42,7 @@ Archived plans of the original idea (history, library, artist pages, offline…)
 ## Open points
 
 - **Database in the cloud** — the Supabase backend currently runs **only locally** (Docker, `npm run db:start`). A future implementation plan will move it to a Supabase cloud project: [plan 18](docs/plan_files/18-supabase-cloud-deployment.md) (was plan 21). Until then the app works only on this computer or on devices on the same network.
-- **Music source** — where the songs come from (own catalog, Spotify, YouTube…) is not decided yet: [plan 10](docs/plan_files/10-music-source-decision.md). Until then rooms use the app's own demo catalog.
+- **YouTube / Spotify integrations** — the prototype uses the app's own catalog (local songs, decided 2026-12-20). Integrating YouTube and/or Spotify is to be decided later: [plan 10](docs/plan_files/10-music-source-decision.md), [decision record](docs/decisions/0001-music-source.md).
 - **LICENSE** — the copyright line comes from the Expo template ("650 Industries"); the fork owner must decide the correct holder.
 
 ---
@@ -59,6 +59,11 @@ Entries are in reverse chronological order (most recent at the top). Entries bef
 - **Verification**: how it was tested (typecheck, lint, tests, run on iOS/Android/web)
 - **Notes**: decisions made, known limitations, things postponed
 ```
+
+### 2026-12-20 — Decisions: room access and music source
+- **Room access**: every room has a generated join code plus an optional password (plan 08).
+- **Music source**: the prototype uses the app's own catalog (local songs). YouTube and/or Spotify integrations are an open point, to be decided later ([decision record](docs/decisions/0001-music-source.md), plan 10).
+- **Main files**: `docs/decisions/0001-music-source.md`, plans 08 and 10, roadmap index.
 
 ### 2026-12-20 — Roadmap rewritten around listening rooms
 - **What changes**: the project owner defined the product: rooms protected by code/password, one owner and several participants, participants request songs, the owner chooses songs and approves or rejects requests, everyone listens in sync. The roadmap was rewritten around this vision (plans 01–06 unchanged):
